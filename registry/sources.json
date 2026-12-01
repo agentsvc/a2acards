@@ -22,6 +22,11 @@
       "url": "https://anansi-haven.anansidata.workers.dev/.well-known/agent-card.json",
       "category": "Coding & Dev",
       "repoUrl": "https://anansi-haven.anansidata.workers.dev/llms.txt"
+    },
+    {
+      "url": "https://a2a.globaldatabase.com/.well-known/agent-card.json",
+      "category": "Data & Research",
+      "repoUrl": "https://globaldatabase.com"
     }
   ],
   "feeds": [
