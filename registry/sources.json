@@ -17,6 +17,11 @@
     {
       "url": "https://www.agentcard.net/.well-known/agent-card.json",
       "category": "Coding & Dev"
+    },
+    {
+      "url": "https://anansi-haven.anansidata.workers.dev/.well-known/agent-card.json",
+      "category": "Coding & Dev",
+      "repoUrl": "https://anansi-haven.anansidata.workers.dev/llms.txt"
     }
   ],
   "feeds": [
