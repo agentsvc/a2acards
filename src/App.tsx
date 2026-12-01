@@ -10,18 +10,28 @@ import type { AppTab } from "./components/Header";
 import { SubmitView } from "./components/SubmitView";
 import { ValidatorView } from "./components/ValidatorView";
 import { VALIDATOR_PRESETS } from "./lib/ui-helpers";
+import homeHtml from "./content/home.html?raw";
 
 const registry = summaryData as RegistrySummaryIndex;
 const PAGE_SIZE = 24;
+const TAB_PATHS: Record<AppTab, string> = {
+  home: "/",
+  directory: "/directory/",
+  validator: "/validator/",
+  submit: "/submit/",
+};
 
 function readInitialState(): { tab: AppTab; cardSlug: string | null } {
   const pathname = window.location.pathname.replace(/\/+$/, "");
   const params = new URLSearchParams(window.location.search);
   const rawTab = params.get("tab");
+  const cardSlug = params.get("card");
   let tab: AppTab = "directory";
   if (pathname === "/validator" || rawTab === "validator") tab = "validator";
   else if (pathname === "/submit" || rawTab === "submit") tab = "submit";
-  const cardSlug = params.get("card");
+  else if ((!pathname || pathname === "/index.html") && !cardSlug && rawTab !== "directory") {
+    tab = "home";
+  }
   return { tab, cardSlug };
 }
 
@@ -44,8 +54,7 @@ export function App() {
   });
 
   useEffect(() => {
-    const basePath =
-      activeTab === "validator" ? "/validator/" : activeTab === "submit" ? "/submit/" : "/";
+    const basePath = TAB_PATHS[activeTab];
     const params = new URLSearchParams();
     if (selectedItem) {
       params.set("card", selectedItem.slug);
@@ -138,6 +147,10 @@ export function App() {
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        {activeTab === "home" && (
+          <div className="mx-auto max-w-6xl" dangerouslySetInnerHTML={{ __html: homeHtml }} />
+        )}
+
         {activeTab === "directory" && (
           <div className="space-y-5">
             <div className="flex flex-col justify-between gap-4 border-b border-[#E2E6EC] pb-5 md:flex-row md:items-end">
@@ -395,11 +408,7 @@ export function App() {
                 Submit an Agent Card
               </h1>
               <p className="mt-1 text-[14px] text-[#4F5866]">
-                Generate a validated registry manifest and open a pull request to{" "}
-                <code className="rounded bg-[#E9ECF1] px-1.5 py-0.5 text-[12px] text-[#111418]">
-                  stliu/a2acards
-                </code>
-                .
+                Request a listing for a public Agent Card or update an existing entry.
               </p>
             </div>
             <SubmitView />
@@ -433,7 +442,7 @@ export function App() {
               rel="noreferrer"
               className="font-mono hover:text-[#0A7C59] hover:underline"
             >
-              /llms.txt
+              Agent guide
             </a>
             <a
               href="/sitemap.xml"

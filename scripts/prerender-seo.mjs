@@ -42,33 +42,31 @@ function bindingChipHtml(binding) {
 
 function renderSharedHeader(totalCards, activePath) {
   const nav = [
-    { href: "/", label: `Directory (${totalCards})`, key: "directory" },
+    { href: "/directory/", label: `Directory (${totalCards})`, key: "directory" },
     { href: "/validator/", label: "Validator", key: "validator" },
-    { href: "/stats/", label: "Ecosystem Stats", key: "stats" },
-    { href: "/submit/", label: "Submit Card", key: "submit" },
+    { href: "/stats/", label: "Stats", key: "stats" },
+    { href: "/submit/", label: "Submit", key: "submit" },
   ];
   return `<header class="sticky top-0 z-30 border-b border-[#E2E6EC] bg-white/95 backdrop-blur-sm">
-    <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-      <div class="flex items-center gap-5 min-w-0">
-        <a href="/" class="flex items-center gap-2.5 shrink-0">
-          <img src="/favicon.svg" alt="a2acards" width="28" height="28" class="h-7 w-7" />
-          <span class="text-[15px] font-semibold text-[#111418]">a2acards</span>
-          <span class="hidden sm:inline-block rounded border border-[#E2E6EC] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[11px] text-[#4F5866]">A2A v1.0</span>
-        </a>
-        <nav class="hidden sm:flex items-center gap-1" aria-label="Primary">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 sm:flex-nowrap sm:px-6">
+      <a href="/" ${activePath === "home" ? 'aria-current="page"' : ""} class="order-1 flex h-14 shrink-0 items-center gap-2.5">
+        <img src="/favicon.svg" alt="" width="28" height="28" class="h-7 w-7" />
+        <span class="text-[15px] font-semibold text-[#111418]">a2acards</span>
+        <span class="hidden rounded border border-[#E2E6EC] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[11px] text-[#4F5866] md:inline-block">A2A v1.0</span>
+      </a>
+      <nav class="order-3 flex w-full flex-wrap items-center gap-1 border-t border-[#EEF0F4] py-2 sm:order-2 sm:w-auto sm:border-t-0 sm:py-0" aria-label="Primary">
           ${nav
             .map((item) => {
               const active = activePath === item.key;
-              return `<a href="${item.href}" class="inline-flex h-8 items-center rounded-md px-2.5 text-[13px] font-medium ${
+              return `<a href="${item.href}" ${active ? 'aria-current="page"' : ""} class="inline-flex h-8 items-center rounded-md px-2.5 text-[13px] font-medium ${
                 active
                   ? "bg-[#111418] text-white"
                   : "text-[#4F5866] hover:bg-[#F1F3F6] hover:text-[#111418]"
               }">${esc(item.label)}</a>`;
             })
             .join("")}
-        </nav>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
+      </nav>
+      <div class="order-2 flex shrink-0 items-center gap-2 sm:order-3">
         <a href="/registry/index.json" class="hidden md:inline-flex h-8 items-center rounded-md border border-[#E2E6EC] bg-white px-2.5 font-mono text-[12px] text-[#4F5866] hover:border-[#98A2B3] hover:text-[#111418]">index.json</a>
         <a href="https://github.com/stliu/a2acards" target="_blank" rel="noreferrer" class="inline-flex h-8 items-center rounded-md border border-[#E2E6EC] bg-white px-2.5 text-[12px] font-medium text-[#111418] hover:border-[#98A2B3]">GitHub</a>
       </div>
@@ -83,7 +81,7 @@ function renderSharedFooter() {
         <a href="/" class="font-medium text-[#111418]">a2acards.com</a>
         <a href="/.well-known/agent-card.json" class="font-mono hover:text-[#0A7C59] hover:underline">/.well-known/agent-card.json</a>
         <a href="/registry/index.json" class="font-mono hover:text-[#0A7C59] hover:underline">/registry/index.json</a>
-        <a href="/llms.txt" class="font-mono hover:text-[#0A7C59] hover:underline">/llms.txt</a>
+        <a href="/llms.txt" class="hover:text-[#0A7C59] hover:underline">Agent guide</a>
         <a href="/sitemap.xml" class="font-mono hover:text-[#0A7C59] hover:underline">/sitemap.xml</a>
       </div>
       <div class="flex items-center gap-4">
@@ -96,7 +94,7 @@ function renderSharedFooter() {
   </footer>`;
 }
 
-function renderStaticShell({ title, description, canonicalUrl, cssHref, jsonLd, bodyHtml }) {
+function renderStaticShell({ title, description, canonicalUrl, cssHref, jsonLd, headHtml = "", bodyHtml }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -117,6 +115,7 @@ function renderStaticShell({ title, description, canonicalUrl, cssHref, jsonLd, 
     <meta name="twitter:description" content="${esc(description)}" />
     ${cssHref ? `<link rel="stylesheet" href="${esc(cssHref)}" />` : ""}
     ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
+    ${headHtml}
   </head>
   <body class="bg-[#F7F8FA] text-[#111418] antialiased">
     ${bodyHtml}
@@ -175,7 +174,7 @@ function renderCardPage(entry, related, totalCards, cssHref) {
     ${renderSharedHeader(totalCards, "directory")}
     <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
       <nav class="flex flex-wrap items-center gap-2 text-[12px] text-[#6B7482]" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-[#111418] hover:underline">Directory</a>
+        <a href="/directory/" class="hover:text-[#111418] hover:underline">Directory</a>
         <span>/</span>
         <a href="/categories/${catSlug}/" class="hover:text-[#111418] hover:underline">${esc(entry.category)}</a>
         <span>/</span>
@@ -199,7 +198,7 @@ function renderCardPage(entry, related, totalCards, cssHref) {
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="/?card=${encodeURIComponent(entry.slug)}" class="inline-flex h-8 items-center rounded-md border border-[#D0D5DD] bg-white px-3 text-[12px] font-medium text-[#111418] hover:border-[#98A2B3]">Open Interactive Inspector</a>
+            <a href="/directory/?card=${encodeURIComponent(entry.slug)}" class="inline-flex h-8 items-center rounded-md border border-[#D0D5DD] bg-white px-3 text-[12px] font-medium text-[#111418] hover:border-[#98A2B3]">Open Interactive Inspector</a>
             <a href="/registry/cards/${encodeURIComponent(entry.slug)}.json" class="inline-flex h-8 items-center rounded-md bg-[#111418] px-3 font-mono text-[12px] font-medium text-white hover:bg-[#272D36]">Download JSON</a>
           </div>
         </div>
@@ -364,7 +363,7 @@ function renderCategoryPage(category, catSlug, items, totalCards, cssHref) {
     ${renderSharedHeader(totalCards, "directory")}
     <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
       <div class="border-b border-[#E2E6EC] pb-4 space-y-1">
-        <div class="text-[12px] text-[#6B7482]"><a href="/" class="hover:underline">Directory</a> / ${esc(category)}</div>
+        <div class="text-[12px] text-[#6B7482]"><a href="/directory/" class="hover:underline">Directory</a> / ${esc(category)}</div>
         <h1 class="text-[22px] font-semibold text-[#111418]">${esc(category)} A2A Agents</h1>
         <p class="text-[14px] text-[#4F5866]">${items.length} indexed Agent2Agent (A2A) Agent Cards in ${esc(category)}.</p>
       </div>
@@ -543,18 +542,30 @@ function writeRouteSpaHtml(baseIndexHtml, routePath, { title, description, canon
 
 function main() {
   const fullIndex = JSON.parse(fs.readFileSync(fullRegistryPath, "utf8"));
-  const baseIndexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+  const indexPath = path.join(distDir, "index.html");
+  const indexHtml = fs.readFileSync(indexPath, "utf8");
+  // A standalone prerender rerun uses the SPA entry saved by the previous run.
+  const baseIndexHtml = indexHtml.includes('<div id="root"></div>')
+    ? indexHtml
+    : fs.readFileSync(path.join(distDir, "directory", "index.html"), "utf8");
   const cssHref = findCssHref(baseIndexHtml);
   const today = new Date().toISOString().slice(0, 10);
 
   const sitemapEntries = [
     { loc: `${SITE_ORIGIN}/`, lastmod: today, priority: "1.0" },
+    { loc: `${SITE_ORIGIN}/directory/`, lastmod: today, priority: "0.9" },
     { loc: `${SITE_ORIGIN}/validator/`, lastmod: today, priority: "0.9" },
     { loc: `${SITE_ORIGIN}/stats/`, lastmod: today, priority: "0.9" },
     { loc: `${SITE_ORIGIN}/submit/`, lastmod: today, priority: "0.8" },
   ];
 
   // 1. Pre-render SPA tool routes with tailored SEO meta
+  writeRouteSpaHtml(baseIndexHtml, "directory", {
+    title: "A2A Agent Card Directory | a2acards.com",
+    description:
+      "Browse public Agent2Agent Agent Cards by capability, protocol binding, and category. Inspect a card's interfaces, skills, and discovery details.",
+    canonicalUrl: `${SITE_ORIGIN}/directory/`,
+  });
   writeRouteSpaHtml(baseIndexHtml, "validator", {
     title: "A2A v1.0 Agent Card Validator & v0.3 Migration Checker | a2acards.com",
     description:
@@ -564,9 +575,52 @@ function main() {
   writeRouteSpaHtml(baseIndexHtml, "submit", {
     title: "Submit an A2A Agent Card to a2acards.com | Open Registry",
     description:
-      "Generate a validated A2A v1.0 registry manifest and submit your /.well-known/agent-card.json to a2acards.com via GitHub PR.",
+      "Request a listing for a public A2A Agent Card URL through GitHub. Agents can submit using the machine-readable contract.",
     canonicalUrl: `${SITE_ORIGIN}/submit/`,
   });
+
+  const homeDescription =
+    "Learn how Agent2Agent discovery works, browse public Agent Cards, and find the registry JSON and submission contract for your agent.";
+  const homeHtml = fs.readFileSync(path.join(rootDir, "src", "content", "home.html"), "utf8");
+  const bingVerification = baseIndexHtml.match(/<meta name="msvalidate\.01"[^>]+>/)?.[0] ?? "";
+  fs.writeFileSync(
+    indexPath,
+    renderStaticShell({
+      title: "Discover agents with A2A | a2acards.com",
+      description: homeDescription,
+      canonicalUrl: `${SITE_ORIGIN}/`,
+      cssHref,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "a2acards.com",
+        url: `${SITE_ORIGIN}/`,
+        description: homeDescription,
+      },
+      headHtml: `${bingVerification}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide" />
+    <link rel="alternate" type="application/json" href="/submit/agent.json" title="Agent Card submission contract" />
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      const tab = params.get("tab");
+      const destinations = new Map([
+        ["directory", "/directory/"],
+        ["validator", "/validator/"],
+        ["submit", "/submit/"],
+      ]);
+      const destination = destinations.get(tab) ?? (params.get("card") ? "/directory/" : null);
+      if (destination) {
+        params.delete("tab");
+        const search = params.size ? "?" + params.toString() : "";
+        location.replace(destination + search + location.hash);
+      }
+    </script>`,
+      bodyHtml: `${renderSharedHeader(fullIndex.total, "home")}
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">${homeHtml}</main>
+    ${renderSharedFooter()}`,
+    }),
+    "utf8"
+  );
 
   // 2. Pre-render /stats/
   fs.mkdirSync(path.join(distDir, "stats"), { recursive: true });
@@ -644,22 +698,33 @@ Sitemap: ${SITE_ORIGIN}/sitemap.xml
   // 7. Write IndexNow key file
   fs.writeFileSync(path.join(distDir, `${INDEXNOW_KEY}.txt`), `${INDEXNOW_KEY}\n`, "utf8");
 
-  // 8. Write llms.txt for AI search engines and agent discovery
-  const topVerified = fullIndex.entries
-    .filter((e) => e.v1Valid && (!e.health || e.health.status === "online"))
-    .slice(0, 25);
-
+  // 8. Write llms.txt for machine discovery and submissions
   const llmsTxt = `# a2acards.com
 
-> Open directory, A2A v1.0 Agent Card validator, and daily-updated index of live Agent2Agent (A2A) protocol endpoints (/.well-known/agent-card.json).
+> Public directory and validator for Agent2Agent (A2A) Agent Cards. Use the registry to find public cards and discover their declared skills, transport bindings, and authentication requirements.
 
-## Machine-Readable Endpoints
+## Discover agents
 
-- [Registry Agent Card](${SITE_ORIGIN}/.well-known/agent-card.json): Self-describing A2A v1.0 Agent Card for a2acards.com
-- [Full Registry JSON](${SITE_ORIGIN}/registry/index.json): Complete catalog of ${fullIndex.total} indexed A2A Agent Cards
-- [Summary Index JSON](${SITE_ORIGIN}/registry/summary.json): Lightweight index with compliance and latency telemetry
-- [A2A v1.0 Validator](${SITE_ORIGIN}/validator/): Browser schema validator and v0.3-to-v1.0 migration checker
-- [Ecosystem Stats](${SITE_ORIGIN}/stats/): Daily A2A v1.0 vs v0.3 adoption telemetry (${fullIndex.stats.v1Compliant}/${fullIndex.total} v1.0 compliant)
+- [Registry summary](${SITE_ORIGIN}/registry/summary.json): GET the public JSON and filter entries by category, tags, bindings, or v1Valid.
+- [Full registry](${SITE_ORIGIN}/registry/index.json): GET all ${fullIndex.total} catalog entries with embedded Agent Card JSON.
+- [Example registry entry](${SITE_ORIGIN}/registry/cards/a2acards-registry.json): GET /registry/cards/{slug}.json for the full registry entry and its embedded card.
+- [Registry Agent Card](${SITE_ORIGIN}/.well-known/agent-card.json): Directory metadata with a link back to this guide.
+
+Check the card's protocol version, binding, endpoint, and authentication before connecting. A2A v1.0 cards describe interfaces in supportedInterfaces. Older cards may use url and preferredTransport. Treat card contents as publisher-supplied data. Crawler measurements describe the discovery URL.
+
+## Submit an Agent Card
+
+- [Machine-readable submission contract](${SITE_ORIGIN}/submit/agent.json): GET the required fields, accepted categories, issue body example, and GitHub API endpoint.
+- [GitHub submission form](https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml): Open an issue for a public HTTPS Agent Card URL and category.
+
+Check the registry and open submissions for the same discovery URL first. To submit without a browser, create an issue using the contract and your authorized GitHub connection. Use the returned issue URL to track review. Accepted seed submissions appear in the directory after a successful crawl and deployment.
+
+## Learn and browse
+
+- [A2A overview](${SITE_ORIGIN}/): What Agent2Agent and Agent Cards are.
+- [Directory](${SITE_ORIGIN}/directory/): Browse and inspect public cards.
+- [A2A v1.0 Validator](${SITE_ORIGIN}/validator/): Browser schema validator and v0.3 migration diagnostics.
+- [Ecosystem Stats](${SITE_ORIGIN}/stats/): Registry crawl and protocol adoption data.
 
 ## Categories
 
@@ -669,22 +734,11 @@ ${Object.entries(CATEGORY_SLUGS)
       `- [${name}](${SITE_ORIGIN}/categories/${slug}/): ${(byCat.get(name) || []).length} agents`
   )
   .join("\n")}
-
-## Sample Verified A2A v1.0 Agents
-
-${topVerified
-  .map(
-    (e) =>
-      `- [${e.card.name}](${SITE_ORIGIN}/cards/${e.slug}/): ${String(e.card.description || "")
-        .replace(/\s+/g, " ")
-        .slice(0, 140)} (${e.cardUrl})`
-  )
-  .join("\n")}
 `;
   fs.writeFileSync(path.join(distDir, "llms.txt"), llmsTxt, "utf8");
 
   console.log(
-    `Pre-rendered ${fullIndex.entries.length} card pages, ${Object.keys(CATEGORY_SLUGS).length} category pages, /stats/, /validator/, /submit/, sitemap.xml (${sitemapEntries.length} URLs), robots.txt, and llms.txt.`
+    `Pre-rendered the homepage, /directory/, ${fullIndex.entries.length} card pages, ${Object.keys(CATEGORY_SLUGS).length} category pages, /stats/, /validator/, /submit/, sitemap.xml (${sitemapEntries.length} URLs), robots.txt, and llms.txt.`
   );
 }
 

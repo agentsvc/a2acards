@@ -1,6 +1,6 @@
 import { BarChart3, CheckCircle2, Code2, ExternalLink, Layers, PlusCircle } from "lucide-react";
 
-export type AppTab = "directory" | "validator" | "submit";
+export type AppTab = "home" | "directory" | "validator" | "submit";
 
 interface HeaderProps {
   activeTab: AppTab;
@@ -20,10 +20,10 @@ export function Header({ activeTab, onSelectTab, totalCards }: HeaderProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-5">
-            <button
-              type="button"
-              onClick={() => onSelectTab("directory")}
-              className="flex shrink-0 items-center gap-2.5 text-left focus:outline-none"
+            <a
+              href="/"
+              aria-current={activeTab === "home" ? "page" : undefined}
+              className="flex shrink-0 items-center gap-2.5"
             >
               <img
                 src="/favicon.svg"
@@ -38,7 +38,7 @@ export function Header({ activeTab, onSelectTab, totalCards }: HeaderProps) {
                   A2A v1.0
                 </span>
               </div>
-            </button>
+            </a>
 
             <nav className="hidden items-center gap-1 sm:flex" aria-label="Primary">
               {navItems.map((item) => {

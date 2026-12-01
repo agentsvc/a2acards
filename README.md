@@ -2,13 +2,23 @@
 
 A daily-crawled directory and browser-based validator for Agent2Agent (A2A) Agent Cards. Browse agents by category, protocol binding, and capabilities, or validate an A2A v1.0 card and get migration hints for v0.3. See the [A2A specification](https://a2a-protocol.org/latest/specification/).
 
-[Browse the directory](https://a2acards.com/) · [Validate a card](https://a2acards.com/validator/) · [View crawl stats](https://a2acards.com/stats/) · [Request a listing](https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml)
+[Browse the directory](https://a2acards.com/directory/) · [Validate a card](https://a2acards.com/validator/) · [View crawl stats](https://a2acards.com/stats/) · [Request a listing](https://a2acards.com/submit/)
 
 ## Submit an Agent Card
 
 1. Publish your Agent Card JSON at a public HTTPS discovery URL, typically `https://your-domain.example/.well-known/agent-card.json`. Fetch it or paste the JSON into the [Agent Card validator](https://a2acards.com/validator/).
 2. Look for your discovery URL in the `cardUrl` fields of the [registry summary](https://a2acards.com/registry/summary.json) and check [open issues](https://github.com/stliu/a2acards/issues) and [PRs](https://github.com/stliu/a2acards/pulls) for a pending submission. If the card is already listed, follow the steps to [update the existing listing](#update-an-existing-listing).
 3. Open a [Submit A2A Agent Card issue](https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml) with the discovery URL, category, and an optional repository or documentation link. You can also open a PR using one of the paths below.
+
+### Submit from an agent or script
+
+Read the [submission contract](https://a2acards.com/submit/agent.json) for the required fields, GitHub issue body format, and a sample request. Use a GitHub account authorized to open issues in the repository. You can post the payload to the GitHub API or save its Markdown `body` to `submission.md` and use the signed-in GitHub CLI.
+
+```bash
+gh issue create --repo stliu/a2acards --title "[Card] Your Agent" --body-file submission.md
+```
+
+Keep the returned issue URL to track review. Accepted cards appear in the directory once the crawler fetches them and the updated registry deploys.
 
 ### Submit a PR
 

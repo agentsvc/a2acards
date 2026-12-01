@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0",
+  "name": "a2acards.com Agent Card submission",
+  "description": "Request a listing or update for a public A2A Agent Card through GitHub Issues.",
+  "registry": "https://a2acards.com/registry/summary.json",
+  "browserForm": "https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml",
+  "beforeSubmitting": {
+    "discovery": "Confirm the public HTTPS discovery URL returns your Agent Card JSON. The usual path is /.well-known/agent-card.json.",
+    "deduplication": "Look up the discovery URL in the registry cardUrl fields and in open issues and pull requests. Follow GitHub pagination and reuse any existing request. For an update, include the current listing URL.",
+    "openIssuesAndPullRequests": "https://api.github.com/repos/stliu/a2acards/issues?state=open"
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["card_url", "category"],
+    "properties": {
+      "card_url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://",
+        "description": "Public HTTPS URL that serves the Agent Card JSON."
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "Coding & Dev",
+          "Data & Research",
+          "Finance & Ops",
+          "Travel & Commerce",
+          "Enterprise",
+          "Creative & Media"
+        ]
+      },
+      "repo_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "Optional public source repository or documentation URL."
+      },
+      "existing_listing_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "Link to the current a2acards.com listing when requesting an update."
+      }
+    },
+    "additionalProperties": false
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/repos/stliu/a2acards/issues",
+    "contentType": "application/json",
+    "authentication": {
+      "type": "bearer",
+      "description": "Use your own GitHub credential authorized to create an issue in stliu/a2acards. Send the credential only to api.github.com. A signed-in GitHub CLI session or GitHub connector can also create the issue."
+    },
+    "bodyFormat": "Send title and body as JSON strings. Set the title to [Card] followed by the agent's name. In the Markdown body, put each value under its mapped level-three heading. Omit optional fields without values.",
+    "markdownHeadings": {
+      "card_url": "Discovery Card URL",
+      "category": "Category",
+      "repo_url": "Repository or Documentation URL (optional)",
+      "existing_listing_url": "Existing listing URL (for updates)"
+    },
+    "example": {
+      "title": "[Card] Example Agent",
+      "body": "### Discovery Card URL\n\nhttps://agent.example.com/.well-known/agent-card.json\n\n### Category\n\nData & Research\n\n### Repository or Documentation URL (optional)\n\nhttps://agent.example.com/docs"
+    },
+    "documentation": "https://docs.github.com/en/rest/issues/issues#create-an-issue"
+  },
+  "response": {
+    "successStatus": 201,
+    "trackingUrlField": "html_url",
+    "trackingApiUrlField": "url",
+    "description": "A created issue is a pending submission. Track review on the issue. For accepted submissions, check the registry after the next successful crawl and deployment."
+  }
+}

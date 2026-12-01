@@ -132,35 +132,36 @@ export function SubmitView() {
 
   return (
     <div className="space-y-6">
-      {/* PR workflow strip */}
-      <div className="grid grid-cols-1 gap-4 border-b border-[#E2E6EC] pb-5 md:grid-cols-3">
-        <div className="space-y-1">
-          <div className="font-mono text-[11px] font-semibold text-[#0A7C59]">01 / MANIFEST</div>
-          <div className="text-[14px] font-semibold text-[#111418]">
-            Add <code className="text-[13px]">registry/cards/&lt;slug&gt;.json</code>
-          </div>
-          <p className="text-[13px] text-[#4F5866]">
-            Host your A2A v1.0 card at <code className="text-[12px]">/.well-known/agent-card.json</code> and commit its registry entry.
-          </p>
+      <section aria-labelledby="submit-url-title" className="rounded-lg border border-[#BDE0CF] bg-[#F0F9F4] p-5 sm:p-6">
+        <h2 id="submit-url-title" className="text-[18px] font-semibold text-[#111418]">
+          Submit a public Agent Card URL
+        </h2>
+        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#4F5866]">
+          Share your HTTPS discovery URL and choose a category. Track review in the GitHub issue.
+          Accepted cards appear after a successful crawl and deployment.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a
+            href="https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml"
+            className="inline-flex min-h-9 items-center gap-2 rounded-md bg-[#0A7C59] px-3 text-[13px] font-semibold text-white hover:bg-[#086649]"
+          >
+            Submit on GitHub
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
+          <a
+            href="/submit/agent.json"
+            className="inline-flex min-h-9 items-center rounded-md border border-[#BDE0CF] bg-white px-3 text-[13px] font-medium text-[#111418] hover:border-[#0A7C59]"
+          >
+            Agent submission contract (JSON)
+          </a>
         </div>
-        <div className="space-y-1">
-          <div className="font-mono text-[11px] font-semibold text-[#1D4ED8]">02 / CI CHECK</div>
-          <div className="text-[14px] font-semibold text-[#111418]">
-            GitHub Actions validates schema
-          </div>
-          <p className="text-[13px] text-[#4F5866]">
-            PRs run <code className="text-[12px]">npm run validate:cards</code> and rebuild <code className="text-[12px]">/registry/index.json</code>.
-          </p>
-        </div>
-        <div className="space-y-1">
-          <div className="font-mono text-[11px] font-semibold text-[#B45309]">03 / CLOUDFLARE CD</div>
-          <div className="text-[14px] font-semibold text-[#111418]">
-            Merge deploys to a2acards.com
-          </div>
-          <p className="text-[13px] text-[#4F5866]">
-            Merging to <code className="text-[12px]">main</code> triggers automatic deployment to Cloudflare edge static assets.
-          </p>
-        </div>
+      </section>
+
+      <div className="border-t border-[#E2E6EC] pt-5">
+        <h2 className="text-[18px] font-semibold text-[#111418]">Build a curated manifest</h2>
+        <p className="mt-1 text-[14px] text-[#4F5866]">
+          Generate a v1.0 registry entry to add to <code>registry/cards/</code> in a pull request.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
