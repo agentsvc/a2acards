@@ -1,0 +1,19 @@
+name: Report a bug
+description: Report a problem with the directory, validator, or registry data
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe what happened and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce it?
+      description: Include the affected page or registry endpoint, the steps you took, and any relevant error message.
+    validations:
+      required: true

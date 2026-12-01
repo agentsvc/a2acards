@@ -1,8 +1,11 @@
 name: Submit A2A Agent Card
-description: Request indexing of a live /.well-known/agent-card.json endpoint on a2acards.com
+description: Request a new Agent Card listing or update an existing listing on a2acards.com
 title: "[Card] "
-labels: ["card-submission"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [registry summary](https://a2acards.com/registry/summary.json) and [open issues](https://github.com/stliu/a2acards/issues) for your discovery URL. Use the [Agent Card validator](https://a2acards.com/validator/) to check your card JSON.
   - type: input
     id: card_url
     attributes:
@@ -29,3 +32,9 @@ body:
     attributes:
       label: Repository or Documentation URL (optional)
       placeholder: https://github.com/org/repo
+  - type: input
+    id: existing_listing_url
+    attributes:
+      label: Existing listing URL (for updates)
+      description: Link to the current listing if you are requesting an update, such as a change to the discovery URL.
+      placeholder: https://a2acards.com/cards/your-agent/
