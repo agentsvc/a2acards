@@ -1,41 +1,65 @@
 # a2acards.com
 
-Open directory, A2A v1.0 Agent Card validator, and daily-crawled registry for the Agent2Agent (A2A) protocol (`/.well-known/agent-card.json`).
+A daily-crawled directory and browser-based validator for Agent2Agent (A2A) Agent Cards. Browse agents by category, protocol binding, and capabilities, or validate an A2A v1.0 card and get migration hints for v0.3. See the [A2A specification](https://a2a-protocol.org/latest/specification/).
 
-## Features
+[Browse the directory](https://a2acards.com/) · [Validate a card](https://a2acards.com/validator/) · [View crawl stats](https://a2acards.com/stats/) · [Request a listing](https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml)
 
-- **Live Crawled Directory**: Daily GitHub Actions crawler discovers and independently probes public HTTPS `/.well-known/agent-card.json` (and legacy `/.well-known/agent.json`) endpoints, recording live status, latency, and A2A v1.0 vs v0.3 compliance.
-- **Pre-Rendered SEO Pages**: Static HTML pages generated at build time for every agent (`/cards/<slug>/`), every category (`/categories/<slug>/`), live ecosystem telemetry (`/stats/`), `/validator/`, and `/submit/`, alongside `sitemap.xml`, `robots.txt`, `llms.txt`, and IndexNow push notifications.
-- **README Status Badges**: Static SVG badges generated for every indexed card at `/badges/<slug>.svg`.
-- **A2A v1.0 Validator**: Browser schema validator with v0.3-to-v1.0 migration diagnostics and remote card fetcher.
-- **Machine-Readable Endpoints**:
-  - `/.well-known/agent-card.json` — self-describing A2A v1.0 Agent Card
-  - `/registry/summary.json` — lightweight catalog with compliance & latency telemetry
-  - `/registry/index.json` — full catalog with embedded Agent Card payloads
-  - `/registry/cards/<slug>.json` — individual Agent Card JSON
+## Submit an Agent Card
 
-## Local Development
+1. Publish your Agent Card JSON at a public HTTPS discovery URL, typically `https://your-domain.example/.well-known/agent-card.json`. Fetch it or paste the JSON into the [Agent Card validator](https://a2acards.com/validator/).
+2. Look for your discovery URL in the `cardUrl` fields of the [registry summary](https://a2acards.com/registry/summary.json) and check [open issues](https://github.com/stliu/a2acards/issues) and [PRs](https://github.com/stliu/a2acards/pulls) for a pending submission. If the card is already listed, follow the steps to [update the existing listing](#update-an-existing-listing).
+3. Open a [Submit A2A Agent Card issue](https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml) with the discovery URL, category, and an optional repository or documentation link. You can also open a PR using one of the paths below.
+
+### Submit a PR
+
+**Crawled listing.** Add your discovery URL to the `seeds` array in [`registry/sources.json`](registry/sources.json). Choose an existing category. `repoUrl` is optional and can point to your code or docs.
+
+```json
+{
+  "url": "https://your-domain.example/.well-known/agent-card.json",
+  "category": "Coding & Dev",
+  "repoUrl": "https://your-domain.example/docs"
+}
+```
+
+After the merge, the listing appears once the crawler fetches the card and the updated registry deploys. The crawl records discovery URL status and latency in `registry/crawled/` and is scheduled daily at 06:15 UTC. See the [crawl workflow](.github/workflows/crawl.yml).
+
+**Curated listing.** Use the [manifest generator](https://a2acards.com/submit/) to create a registry entry at `registry/cards/<slug>.json` with the full A2A v1.0 card under `card`. Match the filename to the entry's `slug` and keep the embedded card in sync with the hosted JSON. The site builds curated entries from the checked-in JSON. See the [example entry](registry/cards/a2acards-registry.json).
+
+In your PR description, include the discovery URL, any related issue, and what you checked. CI validates checked-in cards, runs unit tests, and builds the site. To check that the agent itself responds, try a read-only request against the interface advertised by the card and mention any authentication it requires.
+
+### Update an existing listing
+
+For a crawled listing, update the hosted JSON and the next successful crawl can pick it up. For a curated listing, update the existing manifest and keep its `slug` so its detail page, JSON, and badge URLs stay valid. If the discovery URL changes, open an issue linking to the current listing and the new URL.
+
+## Registry data
+
+| Resource | URL |
+| --- | --- |
+| Lightweight catalog with card metadata and crawl telemetry | [`/registry/summary.json`](https://a2acards.com/registry/summary.json) |
+| Full catalog with embedded Agent Cards | [`/registry/index.json`](https://a2acards.com/registry/index.json) |
+| Individual registry entry | `/registry/cards/<slug>.json` |
+| Registry's own Agent Card | [`/.well-known/agent-card.json`](https://a2acards.com/.well-known/agent-card.json) |
+
+Each listing has a detail page at `/cards/<slug>/` and a badge at `/badges/<slug>.svg`. To add a badge to your own README, use your listing's slug in both URLs.
+
+```markdown
+[![A2A Cards status](https://a2acards.com/badges/a2acards-registry.svg)](https://a2acards.com/cards/a2acards-registry/)
+```
+
+## Local development
+
+Use Node.js 22, which matches CI.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Useful scripts:
+Run the same checks as CI before opening a PR.
 
-- `npm run crawl` — Discover and probe live A2A Agent Cards into `registry/crawled/cards.json`.
-- `npm run validate:cards` — Validate `public/.well-known/agent-card.json`, curated `registry/cards/*.json`, and `registry/crawled/cards.json`.
-- `npm run build:registry` — Build lightweight summary index, per-card JSON files, and SVG badges.
-- `npm test` — Run schema validator unit tests.
-- `npm run build` — Build registry, typecheck, bundle static assets, and pre-render all SEO pages + `sitemap.xml` + `llms.txt`.
+```bash
+npm run validate:cards && npm test && npm run build
+```
 
-## Adding an Agent Card
-
-- Open a GitHub Issue using the **Submit A2A Agent Card** template, OR
-- Add a validated JSON manifest at `registry/cards/<slug>.json` via Pull Request (or generate one at `https://a2acards.com/submit/`).
-
-## Automation & CI/CD
-
-- `.github/workflows/ci.yml`: Validates cards, runs tests, and verifies production build on PRs.
-- `.github/workflows/deploy.yml`: Builds, pre-renders SEO pages, deploys static assets to Cloudflare (`a2acards.com`), and notifies IndexNow.
-- `.github/workflows/crawl.yml`: Runs daily at `06:15 UTC` to crawl and re-probe live endpoints, commits changes to `registry/crawled/`, and chains directly into `deploy.yml`.
+`npm run build` generates the registry JSON and badges, type-checks and bundles the app, and pre-renders the static pages. `npm run preview` serves the production build locally. Run `npm run crawl` to refresh the local snapshot in `registry/crawled/`. The [deployment workflow](.github/workflows/deploy.yml) publishes the build to Cloudflare Workers Static Assets.
