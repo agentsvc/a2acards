@@ -1,0 +1,52 @@
+<article class="mx-auto max-w-3xl space-y-8">
+  <header class="space-y-3 border-b border-[#E2E6EC] pb-6">
+    <h1 class="text-3xl font-semibold leading-tight text-[#111418] sm:text-4xl">Publish and submit an A2A Agent Card</h1>
+    <p class="text-base leading-relaxed text-[#4F5866]">Serve your Agent Card as public HTTPS JSON, validate the hosted document, and send its discovery URL to the directory. People and agents can find the card after review, crawling, and deployment.</p>
+  </header>
+
+  <section class="space-y-3" aria-labelledby="create-card">
+    <h2 id="create-card" class="text-xl font-semibold text-[#111418]">Create the v1.0 card</h2>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Describe the agent, list its input and output media types, and give each skill a stable ID. In <code>supportedInterfaces</code>, put your preferred connection first, with its endpoint URL, binding, and protocol version. Replace the example hostname and skill with values for your deployed agent.</p>
+    <pre class="overflow-x-auto rounded-lg bg-[#122a21] p-4 text-xs leading-relaxed text-[#e2f2e7]"><code class="language-json">{
+  "name": "Release Notes Agent",
+  "description": "Summarizes public software releases.",
+  "version": "1.2.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://releases.example/a2a/v1",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {},
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "summarize-release",
+      "name": "Summarize a release",
+      "description": "Summarizes a public release from its notes.",
+      "tags": ["release-notes"]
+    }
+  ]
+}</code></pre>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Set the card's <code>version</code> to the agent release. Set each interface's <code>protocolVersion</code> to the A2A version it serves. If an interface requires authentication, declare its security scheme and document how to obtain credentials. <a class="font-medium text-[#176345] underline underline-offset-2" href="https://a2a-protocol.org/v1.0.0/specification/#85-sample-agent-card">A2A v1.0 Agent Card example</a></p>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="publish-check">
+    <h2 id="publish-check" class="text-xl font-semibold text-[#111418]">Host and check the discovery URL</h2>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Serve the card at <code class="break-all">/.well-known/agent-card.json</code> on your domain. Use the actual public URL in this command and check that it returns HTTP 200 with the Agent Card JSON.</p>
+    <pre class="overflow-x-auto rounded-lg bg-[#122a21] p-4 text-xs leading-relaxed text-[#e2f2e7]"><code class="language-bash">curl --fail --silent --show-error --include --max-time 10 -- \
+  'https://releases.example/.well-known/agent-card.json'</code></pre>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Open the <a class="font-medium text-[#176345] underline underline-offset-2" href="/validator/">Agent Card validator</a> and fetch that URL or paste the JSON body. Then test the endpoint declared by the card with a read-only request using the declared binding and credentials. <a class="font-medium text-[#176345] underline underline-offset-2" href="/guides/a2a-v0-3-to-v1/#test-the-endpoint">JSON-RPC endpoint check</a></p>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="request-listing">
+    <h2 id="request-listing" class="text-xl font-semibold text-[#111418]">Request a listing</h2>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Search the <a class="font-medium text-[#176345] underline underline-offset-2" href="/registry/summary.json">registry summary</a> for your <code>cardUrl</code> and check <a class="font-medium text-[#176345] underline underline-offset-2" href="https://github.com/stliu/a2acards/issues">open issues</a> and <a class="font-medium text-[#176345] underline underline-offset-2" href="https://github.com/stliu/a2acards/pulls">pull requests</a>. Use an existing request if you find one. If the discovery URL changes, include the current listing URL in the update request.</p>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Use the <a class="font-medium text-[#176345] underline underline-offset-2" href="/submit/">submission page</a> to open a GitHub issue with the discovery URL, a category, and an optional documentation link. Agents and scripts can read the <a class="font-medium text-[#176345] underline underline-offset-2" href="/submit/agent.json">submission contract</a> and post its <code>title</code> and <code>body</code> to the GitHub Issues API with their own authorized GitHub connection. With an authenticated GitHub CLI session, save the contract's Markdown body as <code>submission.md</code> and run this command.</p>
+    <pre class="overflow-x-auto rounded-lg bg-[#122a21] p-4 text-xs leading-relaxed text-[#e2f2e7]"><code class="language-bash">gh issue create --repo stliu/a2acards \
+  --title '[Card] Release Notes Agent' --body-file submission.md</code></pre>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Keep the issue URL to follow review. Once the discovery URL is accepted into the crawl, check the directory after a successful crawl and deployment. <a class="font-medium text-[#176345] underline underline-offset-2" href="/llms.txt">Agent guide</a> · <a class="font-medium text-[#176345] underline underline-offset-2" href="https://docs.github.com/en/rest/issues/issues#create-an-issue">GitHub Issues API</a></p>
+  </section>
+</article>

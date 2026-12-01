@@ -5,6 +5,8 @@ import {
   validateAgentCard,
   validateRegistryEntry,
 } from "../src/lib/a2a-validator.js";
+import { renderHome } from "./render-home.mjs";
+import { summarizeDeclaredBindings, summarizeDiscovery } from "./stats-report.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const cardsDir = path.join(rootDir, "registry", "cards");
@@ -145,8 +147,8 @@ if (fs.existsSync(crawledPath)) {
 }
 
 // Compute ecosystem stats
-const byBinding = {};
-const byCategory = {};
+const byBinding = Object.create(null);
+const byCategory = Object.create(null);
 let online = 0;
 let v1Compliant = 0;
 let legacyV03 = 0;
@@ -241,6 +243,8 @@ const stats = {
   signedCount,
   byBinding,
   byCategory,
+  byDeclaredBinding: summarizeDeclaredBindings(entries),
+  discovery: summarizeDiscovery(entries),
   ...(lastCrawledAt ? { lastCrawledAt } : {}),
 };
 
@@ -261,6 +265,9 @@ const summaryIndex = {
   stats,
   entries: summaryEntries,
 };
+
+const homeTemplate = fs.readFileSync(path.join(rootDir, "src", "content", "home.html"), "utf8");
+fs.writeFileSync(path.join(generatedDir, "home.html"), renderHome(homeTemplate, summaryIndex), "utf8");
 
 fs.writeFileSync(
   path.join(generatedDir, "registry-summary.json"),

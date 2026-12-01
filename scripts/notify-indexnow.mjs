@@ -1,42 +1,56 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getChangedSeoUrls, INDEXNOW_KEY, readSeoIndex, SITE_ORIGIN } from "./seo-index.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
-const sitemapPath = path.join(rootDir, "dist", "sitemap.xml");
-const HOST = "a2acards.com";
-const KEY = "8f4c1d9e7b3a4026a2acards91e5c7b2";
-const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
+const manifestPath = path.join(rootDir, "src", "generated", "seo-index.json");
+const batchSize = 10_000;
 
 async function main() {
-  if (!fs.existsSync(sitemapPath)) {
-    console.log("Skipping IndexNow: dist/sitemap.xml not found.");
-    return;
-  }
+  const current = readSeoIndex(manifestPath);
+  if (!current) throw new Error("Run npm run build to generate the SEO manifest before notifying IndexNow.");
 
-  const xml = fs.readFileSync(sitemapPath, "utf8");
-  const urls = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+  const previous = current.notifiedPages === undefined
+    ? readSeoIndex(process.env.SEO_PREVIOUS_INDEX)
+    : undefined;
+  const urls = getChangedSeoUrls(current, previous);
   if (urls.length === 0) {
-    console.log("Skipping IndexNow: no URLs in sitemap.");
+    console.log("IndexNow: no canonical URLs changed.");
     return;
   }
 
-  const payload = {
-    host: HOST,
-    key: KEY,
-    keyLocation: KEY_LOCATION,
-    urlList: urls.slice(0, 1000),
-  };
+  const notifiedPages = current.notifiedPages ?? previous?.notifiedPages ?? previous?.pages ?? {};
+  if (Object.keys(notifiedPages).length === 0) {
+    console.log("IndexNow: starting a baseline with the current canonical URLs.");
+  }
 
-  try {
-    const res = await fetch("https://api.indexnow.org/indexnow", {
+  for (let offset = 0; offset < urls.length; offset += batchSize) {
+    const urlList = urls.slice(offset, offset + batchSize);
+    const response = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        host: new URL(SITE_ORIGIN).hostname,
+        key: INDEXNOW_KEY,
+        keyLocation: `${SITE_ORIGIN}/${INDEXNOW_KEY}.txt`,
+        urlList,
+      }),
+      signal: AbortSignal.timeout(15_000),
     });
-    console.log(`IndexNow response: HTTP ${res.status} (${urls.length} URLs submitted)`);
-  } catch (error) {
-    console.warn("IndexNow notification skipped due to network error:", error.message);
+    if (response.status !== 200 && response.status !== 202) {
+      throw new Error(`IndexNow returned HTTP ${response.status}. The previous notification baseline will be reused.`);
+    }
+    console.log(`IndexNow accepted ${urlList.length} URLs (HTTP ${response.status}).`);
+  }
+
+  const acceptedIndex = { ...current, notifiedPages: current.pages };
+  const temporaryPath = `${manifestPath}.notified`;
+  try {
+    fs.writeFileSync(temporaryPath, JSON.stringify(acceptedIndex, null, 2) + "\n", "utf8");
+    fs.renameSync(temporaryPath, manifestPath);
+  } finally {
+    fs.rmSync(temporaryPath, { force: true });
   }
 }
 
-main();
+await main();

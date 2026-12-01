@@ -1,0 +1,53 @@
+<article class="mx-auto max-w-3xl space-y-8">
+  <header class="space-y-3 border-b border-[#E2E6EC] pb-6">
+    <h1 class="text-3xl font-semibold leading-tight text-[#111418]">Migrate an A2A Agent Card from v0.3 to v1.0</h1>
+    <p class="text-base leading-relaxed text-[#4F5866]">Deploy the v1.0 binding, move the connection fields into <code>supportedInterfaces</code>, then verify the public card and the endpoint it advertises.</p>
+  </header>
+
+  <section class="space-y-3" aria-labelledby="map-interface-fields">
+    <h2 id="map-interface-fields" class="text-xl font-semibold text-[#111418]">Move transport and version to each interface</h2>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Convert the top-level <code>url</code> and <code>preferredTransport</code> and any entries in <code>additionalInterfaces</code> to ordered <code>supportedInterfaces</code> entries. Each entry declares <code>url</code>, <code>protocolBinding</code>, and <code>protocolVersion</code> in major.minor form. Put the preferred interface first. Keep the top-level <code>version</code> as the agent's release version.</p>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="min-w-0 space-y-2">
+        <h3 class="text-sm font-semibold text-[#111418]">v0.3 connection fields</h3>
+        <pre class="overflow-x-auto rounded-lg bg-[#122a21] p-4 text-xs leading-relaxed text-[#e2f2e7]"><code class="language-json">{
+  "url": "https://releases.example/a2a/v03",
+  "preferredTransport": "JSONRPC",
+  "protocolVersion": "0.3.0"
+}</code></pre>
+      </div>
+      <div class="min-w-0 space-y-2">
+        <h3 class="text-sm font-semibold text-[#111418]">v1.0 connection fields</h3>
+        <pre class="overflow-x-auto rounded-lg bg-[#122a21] p-4 text-xs leading-relaxed text-[#e2f2e7]"><code class="language-json">{
+  "supportedInterfaces": [
+    {
+      "url": "https://releases.example/a2a/v1",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ]
+}</code></pre>
+      </div>
+    </div>
+    <p class="text-sm leading-relaxed text-[#4F5866]">For authenticated extended cards, move <code>supportsAuthenticatedExtendedCard</code> to <code>capabilities.extendedAgentCard</code> and implement <code>GetExtendedAgentCard</code>. Review your authentication declarations and keep the interface URLs tied to the versions you actually serve. <a class="font-medium text-[#176345] underline underline-offset-2" href="https://a2a-protocol.org/v1.0.0/whats-new-v1/">Official v1.0 migration notes</a></p>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="test-the-endpoint">
+    <h2 id="test-the-endpoint" class="text-xl font-semibold text-[#111418]">Test the endpoint with a read-only request</h2>
+    <p class="text-sm leading-relaxed text-[#4F5866]">In v1.0 JSON-RPC, call <code>GetTask</code> in place of <code>tasks/get</code> and <code>SendMessage</code> in place of <code>message/send</code>. Use the exact v1.0 URL in your card and send <code>A2A-Version: 1.0</code> with the request. This example queries a disposable task ID. Use a known nonexistent ID on your own test deployment and supply the credentials your interface declares, if required.</p>
+    <pre class="overflow-x-auto rounded-lg bg-[#122a21] p-4 text-xs leading-relaxed text-[#e2f2e7]"><code class="language-bash">curl --silent --show-error --include --max-time 10 \
+  --header 'Content-Type: application/json' \
+  --header 'A2A-Version: 1.0' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"GetTask","params":{"id":"a6787193-3191-4ad1-bb14-f24d9d221ee2"}}' \
+  -- 'https://releases.example/a2a/v1'</code></pre>
+    <p class="text-sm leading-relaxed text-[#4F5866]">A request that reaches the JSON-RPC method and names an unknown task should return A2A error <code>-32001</code> (<code>TaskNotFoundError</code>). If you receive an authentication challenge, apply the declared scheme and repeat the check. For HTTP 405, check that the declared URL accepts POST on the JSON-RPC route. <a class="font-medium text-[#176345] underline underline-offset-2" href="https://a2a-protocol.org/v1.0.0/specification/#943-gettask">A2A v1.0 JSON-RPC GetTask</a></p>
+    <div class="rounded-lg border border-[#DCE5DF] bg-[#F0F7F1] p-4 text-sm leading-relaxed text-[#4F5866]">
+      <p>In a directory review on December 1, 2026 UTC, a published v0.3 card omitted <code>preferredTransport</code> and a JSON-RPC <code>tasks/get</code> probe to its advertised URL returned HTTP 405. The reviewer asked for the URL of the route that serves the declared binding. <a class="font-medium text-[#176345] underline underline-offset-2" href="https://github.com/stliu/a2acards/pull/7#discussion_r4747696166">Public review observation</a></p>
+    </div>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="update-discovery">
+    <h2 id="update-discovery" class="text-xl font-semibold text-[#111418]">Publish and validate the updated card</h2>
+    <p class="text-sm leading-relaxed text-[#4F5866]">Upload the full v1.0 JSON to your public discovery URL and check it in the <a class="font-medium text-[#176345] underline underline-offset-2" href="/validator/">Agent Card validator</a>. For an existing crawled listing, update the hosted document at the same URL. If the discovery URL changes, link your existing listing when you <a class="font-medium text-[#176345] underline underline-offset-2" href="/submit/">request an update</a>. <a class="font-medium text-[#176345] underline underline-offset-2" href="/guides/publish-a2a-agent-card/">Publishing and submission guide</a></p>
+  </section>
+</article>

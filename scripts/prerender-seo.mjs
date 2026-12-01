@@ -1,31 +1,27 @@
 import fs from "node:fs";
 import path from "node:path";
 import { extractInterfaces, validateAgentCard } from "../src/lib/a2a-validator.js";
+import { CATEGORY_SLUGS, escapeHtml as esc } from "./render-home.mjs";
+import { INDEXNOW_KEY, SITE_ORIGIN, writeSeoIndex } from "./seo-index.mjs";
+import { renderStatsContent } from "./stats-report.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const distDir = path.join(rootDir, "dist");
-const fullRegistryPath = path.join(rootDir, "src", "generated", "registry-full.json");
+const generatedDir = path.join(rootDir, "src", "generated");
 
-const SITE_ORIGIN = "https://a2acards.com";
-export const INDEXNOW_KEY = "8f4c1d9e7b3a4026a2acards91e5c7b2";
-
-const CATEGORY_SLUGS = {
-  "Coding & Dev": "coding-dev",
-  "Data & Research": "data-research",
-  "Finance & Ops": "finance-ops",
-  "Travel & Commerce": "travel-commerce",
-  Enterprise: "enterprise",
-  "Creative & Media": "creative-media",
-};
-
-function esc(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+const PAGE_SIZE = 24;
+const guides = [
+  {
+    slug: "publish-a2a-agent-card",
+    title: "How to publish and submit an A2A Agent Card",
+    description: "Host and validate a public Agent Card, then submit it through GitHub or the machine-readable submission contract.",
+  },
+  {
+    slug: "a2a-v0-3-to-v1",
+    title: "How to migrate an A2A Agent Card from v0.3 to v1.0",
+    description: "Move legacy discovery fields to supportedInterfaces and validate your v1.0 card and declared endpoint.",
+  },
+];
 
 function findCssHref(indexHtml) {
   const match = indexHtml.match(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/);
@@ -41,14 +37,15 @@ function bindingChipHtml(binding) {
 }
 
 function renderSharedHeader(totalCards, activePath) {
+  const isHome = activePath === "home";
   const nav = [
-    { href: "/directory/", label: `Directory (${totalCards})`, key: "directory" },
+    { href: "/directory/", label: isHome ? "Directory" : `Directory (${totalCards})`, key: "directory" },
     { href: "/validator/", label: "Validator", key: "validator" },
     { href: "/stats/", label: "Stats", key: "stats" },
     { href: "/submit/", label: "Submit", key: "submit" },
   ];
   return `<header class="sticky top-0 z-30 border-b border-[#E2E6EC] bg-white/95 backdrop-blur-sm">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 sm:flex-nowrap sm:px-6">
+    <div class="mx-auto flex ${isHome ? "max-w-7xl" : "max-w-6xl"} flex-wrap items-center justify-between gap-x-3 px-4 sm:flex-nowrap sm:px-6">
       <a href="/" ${activePath === "home" ? 'aria-current="page"' : ""} class="order-1 flex h-14 shrink-0 items-center gap-2.5">
         <img src="/favicon.svg" alt="" width="28" height="28" class="h-7 w-7" />
         <span class="text-[15px] font-semibold text-[#111418]">a2acards</span>
@@ -74,9 +71,9 @@ function renderSharedHeader(totalCards, activePath) {
   </header>`;
 }
 
-function renderSharedFooter() {
-  return `<footer class="mt-12 border-t border-[#E2E6EC] bg-white">
-    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 py-5 text-[12px] text-[#6B7482] sm:flex-row sm:items-center sm:px-6">
+function renderSharedFooter(isHome = false) {
+  return `<footer class="${isHome ? "" : "mt-12 "}border-t border-[#E2E6EC] bg-white">
+    <div class="mx-auto flex ${isHome ? "max-w-7xl" : "max-w-6xl"} flex-col items-start justify-between gap-3 px-4 py-5 text-[12px] text-[#6B7482] sm:flex-row sm:items-center sm:px-6">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         <a href="/" class="font-medium text-[#111418]">a2acards.com</a>
         <a href="/.well-known/agent-card.json" class="font-mono hover:text-[#0A7C59] hover:underline">/.well-known/agent-card.json</a>
@@ -94,6 +91,14 @@ function renderSharedFooter() {
   </footer>`;
 }
 
+function renderPageLayout(totalCards, activePath, mainHtml) {
+  return `<div class="flex min-h-screen flex-col">
+    ${renderSharedHeader(totalCards, activePath)}
+    ${mainHtml}
+    ${renderSharedFooter(activePath === "home")}
+    </div>`;
+}
+
 function renderStaticShell({ title, description, canonicalUrl, cssHref, jsonLd, headHtml = "", bodyHtml }) {
   return `<!doctype html>
 <html lang="en">
@@ -102,19 +107,19 @@ function renderStaticShell({ title, description, canonicalUrl, cssHref, jsonLd, 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
-    <link rel="canonical" href="${esc(canonicalUrl)}" />
+    ${canonicalUrl ? `<link rel="canonical" href="${esc(canonicalUrl)}" />` : ""}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:site_name" content="a2acards.com" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
-    <meta property="og:url" content="${esc(canonicalUrl)}" />
+    ${canonicalUrl ? `<meta property="og:url" content="${esc(canonicalUrl)}" />` : ""}
     <meta property="og:image" content="${SITE_ORIGIN}/og-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
     ${cssHref ? `<link rel="stylesheet" href="${esc(cssHref)}" />` : ""}
-    ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
+    ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
     ${headHtml}
   </head>
   <body class="bg-[#F7F8FA] text-[#111418] antialiased">
@@ -161,14 +166,15 @@ function renderCardPage(entry, related, totalCards, cssHref) {
     },
   };
 
-  const isOnline = !entry.health || entry.health.status === "online";
+  const hasDiscoveryCheck = entry.source === "crawled" && Boolean(entry.health?.lastCheckedAt);
+  const isReachable = hasDiscoveryCheck && entry.health.status === "online";
   const specBadge = entry.v1Valid
     ? `<span class="inline-flex h-5 items-center rounded border border-[#A7F3D0] bg-[#ECFDF5] px-1.5 font-mono text-[11px] font-medium text-[#047857]">A2A v1.0 Valid</span>`
     : `<span class="inline-flex h-5 items-center rounded border border-[#FDE68A] bg-[#FFFBEB] px-1.5 font-mono text-[11px] font-medium text-[#B45309]">${esc(entry.specVersion || "v0.3")}</span>`;
 
-  const healthBadge = isOnline
-    ? `<span class="inline-flex h-5 items-center rounded border border-[#A7F3D0] bg-[#ECFDF5] px-1.5 font-mono text-[11px] font-medium text-[#0A7C59]">Online${entry.health?.latencyMs ? ` · ${entry.health.latencyMs}ms` : ""}</span>`
-    : `<span class="inline-flex h-5 items-center rounded border border-[#E2E6EC] bg-[#F1F3F6] px-1.5 font-mono text-[11px] font-medium text-[#6B7482]">Unreachable</span>`;
+  const healthBadge = isReachable
+    ? `<span class="inline-flex h-5 items-center rounded border border-[#A7F3D0] bg-[#ECFDF5] px-1.5 font-mono text-[11px] font-medium text-[#0A7C59]">Discovery reachable<!-- seo:volatile -->${Number.isFinite(entry.health.latencyMs) ? ` · ${esc(entry.health.latencyMs)} ms` : ""}<!-- /seo:volatile --></span>`
+    : `<span class="inline-flex h-5 items-center rounded border border-[#E2E6EC] bg-[#F1F3F6] px-1.5 font-mono text-[11px] font-medium text-[#6B7482]">${hasDiscoveryCheck ? "Discovery unreachable" : "Discovery unmeasured"}</span>`;
 
   const bodyHtml = `
     ${renderSharedHeader(totalCards, "directory")}
@@ -194,7 +200,7 @@ function renderCardPage(entry, related, totalCards, cssHref) {
             <p class="text-[13px] text-[#6B7482]">
               Published by <span class="font-medium text-[#111418]">${esc(org)}</span>
               ${card.provider?.url ? ` · <a href="${esc(card.provider.url)}" target="_blank" rel="noreferrer" class="text-[#0A7C59] hover:underline">${esc(card.provider.url.replace(/^https?:\/\//, ""))}</a>` : ""}
-              ${entry.health?.lastCheckedAt ? ` · Verified ${esc(entry.health.lastCheckedAt.slice(0, 10))}` : ""}
+              <!-- seo:volatile -->${hasDiscoveryCheck ? ` · Discovery checked <time datetime="${esc(entry.health.lastCheckedAt)}">${esc(entry.health.lastCheckedAt.slice(0, 10))} UTC</time>` : ""}<!-- /seo:volatile -->
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -400,119 +406,44 @@ function renderCategoryPage(category, catSlug, items, totalCards, cssHref) {
 }
 
 function renderStatsPage(fullIndex, cssHref) {
-  const { stats, entries } = fullIndex;
-  const canonicalUrl = `${SITE_ORIGIN}/stats/`;
-  const title = `A2A Protocol Ecosystem Stats & v1.0 Adoption Report | a2acards.com`;
-  const description = `Live daily telemetry across ${stats.total} verified public A2A Agent Cards: ${stats.v1Compliant} A2A v1.0 compliant, ${stats.legacyV03} legacy v0.3, protocol bindings, and capabilities.`;
-
-  const pct = (n) => (stats.total > 0 ? `${Math.round((n / stats.total) * 100)}%` : "0%");
-  const fastest = entries
-    .filter((e) => e.v1Valid && e.health?.status === "online" && typeof e.health?.latencyMs === "number")
-    .sort((a, b) => a.health.latencyMs - b.health.latencyMs)
-    .slice(0, 12);
-
-  const bodyHtml = `
-    ${renderSharedHeader(stats.total, "stats")}
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
-      <div class="border-b border-[#E2E6EC] pb-4 space-y-1">
-        <h1 class="text-[22px] font-semibold text-[#111418]">A2A Protocol Ecosystem Report</h1>
-        <p class="text-[14px] text-[#4F5866]">
-          Automated daily scan of public <code class="rounded bg-[#E9ECF1] px-1.5 py-0.5 text-[12px]">/.well-known/agent-card.json</code> endpoints.
-          ${stats.lastCrawledAt ? `Last updated <span class="font-mono">${esc(stats.lastCrawledAt.slice(0, 16).replace("T", " "))} UTC</span>.` : ""}
-        </p>
-      </div>
-
-      <section class="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div class="rounded-lg border border-[#E2E6EC] bg-white p-4">
-          <div class="text-[12px] text-[#6B7482]">Indexed Live Agents</div>
-          <div class="mt-1 font-mono text-[26px] font-semibold text-[#111418]">${stats.total}</div>
-          <div class="mt-0.5 text-[12px] text-[#0A7C59]">${stats.online} online today</div>
-        </div>
-        <div class="rounded-lg border border-[#E2E6EC] bg-white p-4">
-          <div class="text-[12px] text-[#6B7482]">A2A v1.0 Compliant</div>
-          <div class="mt-1 font-mono text-[26px] font-semibold text-[#0A7C59]">${stats.v1Compliant}</div>
-          <div class="mt-0.5 text-[12px] text-[#4F5866]">${pct(stats.v1Compliant)} of indexed cards</div>
-        </div>
-        <div class="rounded-lg border border-[#E2E6EC] bg-white p-4">
-          <div class="text-[12px] text-[#6B7482]">Legacy v0.3 Cards</div>
-          <div class="mt-1 font-mono text-[26px] font-semibold text-[#B45309]">${stats.legacyV03}</div>
-          <div class="mt-0.5 text-[12px] text-[#4F5866]">${pct(stats.legacyV03)} still on top-level url</div>
-        </div>
-        <div class="rounded-lg border border-[#E2E6EC] bg-white p-4">
-          <div class="text-[12px] text-[#6B7482]">Streaming (SSE)</div>
-          <div class="mt-1 font-mono text-[26px] font-semibold text-[#1D4ED8]">${stats.streamingCount}</div>
-          <div class="mt-0.5 text-[12px] text-[#4F5866]">${pct(stats.streamingCount)} · Push: ${stats.pushCount}</div>
-        </div>
-      </section>
-
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <section class="rounded-lg border border-[#E2E6EC] bg-white p-5 space-y-3">
-          <h2 class="text-[14px] font-semibold text-[#111418]">Protocol Bindings</h2>
-          <div class="space-y-2">
-            ${Object.entries(stats.byBinding)
-              .sort((a, b) => b[1] - a[1])
-              .map(
-                ([binding, count]) => `<div class="flex items-center justify-between text-[13px]">
-                <div>${bindingChipHtml(binding)}</div>
-                <span class="shrink-0 font-mono text-[#111418]">${count} (${pct(count)})</span>
-              </div>`
-              )
-              .join("")}
-          </div>
-        </section>
-
-        <section class="rounded-lg border border-[#E2E6EC] bg-white p-5 space-y-3">
-          <h2 class="text-[14px] font-semibold text-[#111418]">Agents by Category</h2>
-          <div class="space-y-2">
-            ${Object.entries(stats.byCategory)
-              .sort((a, b) => b[1] - a[1])
-              .map(([cat, count]) => {
-                const slug = CATEGORY_SLUGS[cat] || "enterprise";
-                return `<div class="flex items-center justify-between text-[13px]">
-                  <a href="/categories/${slug}/" class="font-medium text-[#111418] hover:text-[#0A7C59] hover:underline">${esc(cat)}</a>
-                  <span class="font-mono text-[#4F5866]">${count} (${pct(count)})</span>
-                </div>`;
-              })
-              .join("")}
-          </div>
-        </section>
-      </div>
-
-      <section class="rounded-lg border border-[#E2E6EC] bg-white p-5 space-y-3">
-        <h2 class="text-[14px] font-semibold text-[#111418]">Fastest Verified A2A v1.0 Endpoints</h2>
-        <div class="overflow-x-auto rounded-md border border-[#E2E6EC]">
-          <table class="w-full border-collapse text-left text-[12px]">
-            <thead class="border-b border-[#E2E6EC] bg-[#F7F8FA] text-[#6B7482]">
-              <tr>
-                <th class="px-3 py-2 font-medium">Agent</th>
-                <th class="px-3 py-2 font-medium">Category</th>
-                <th class="px-3 py-2 font-medium">Discovery URL</th>
-                <th class="px-3 py-2 font-medium">Latency</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-[#EEF0F4]">
-              ${fastest
-                .map(
-                  (e) => `<tr>
-                <td class="px-3 py-2 font-medium"><a href="/cards/${encodeURIComponent(e.slug)}/" class="text-[#111418] hover:text-[#0A7C59] hover:underline">${esc(e.card.name)}</a></td>
-                <td class="px-3 py-2 text-[#4F5866]">${esc(e.category)}</td>
-                <td class="px-3 py-2 font-mono text-[#4F5866] break-all">${esc(e.cardUrl)}</td>
-                <td class="px-3 py-2 font-mono text-[#0A7C59]">${e.health.latencyMs}ms</td>
-              </tr>`
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-    ${renderSharedFooter()}
-  `;
-
-  return renderStaticShell({ title, description, canonicalUrl, cssHref, bodyHtml });
+  return renderStaticShell({
+    title: "A2A Agent Card Discovery and Adoption Report | a2acards.com",
+    description: "Dated results from the public Agent Card registry, with measured discovery URL reachability, v1.0 schema checks and declared protocol bindings.",
+    canonicalUrl: `${SITE_ORIGIN}/stats/`,
+    cssHref,
+    bodyHtml: renderPageLayout(fullIndex.total, "stats", renderStatsContent(fullIndex)),
+  });
 }
 
-function writeRouteSpaHtml(baseIndexHtml, routePath, { title, description, canonicalUrl }) {
+function renderDirectoryContent(summaryIndex) {
+  return `<div class="space-y-5">
+    <div class="space-y-1 border-b border-[#E2E6EC] pb-5">
+      <h1 class="text-[22px] font-semibold">A2A Agent Card Directory</h1>
+      <p class="text-[14px] text-[#4F5866]">Browse ${summaryIndex.total} public Agent Cards by capability and protocol binding. <a href="/stats/" class="text-[#0A7C59] hover:underline">Ecosystem report</a></p>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="Agent categories">
+      ${Object.entries(CATEGORY_SLUGS).map(([name, slug]) => `<a href="/categories/${slug}/" class="rounded-md border border-[#E2E6EC] bg-white px-3 py-1.5 text-[13px] font-medium hover:border-[#0A7C59]">${esc(name)}</a>`).join("\n")}
+    </nav>
+    <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-label="Agent Cards">
+      ${summaryIndex.entries.slice(0, PAGE_SIZE).map((item) => `<li>
+        <a href="/cards/${encodeURIComponent(item.slug)}/" class="block h-full rounded-lg border border-[#E2E6EC] bg-white p-4 hover:border-[#0A7C59]">
+          <span class="text-[12px] text-[#0A7C59]">${esc(item.category)}</span>
+          <h2 class="mt-1 text-[15px] font-semibold">${esc(item.name)}</h2>
+          <p class="mt-2 line-clamp-2 text-[13px] leading-relaxed text-[#4F5866]">${esc(item.description)}</p>
+          <p class="mt-2 text-[12px] text-[#6B7482]">${esc(item.bindings.join(" · "))}</p>
+        </a>
+      </li>`).join("\n")}
+    </ul>
+  </div>`;
+}
+
+function writePage(routePath, html) {
+  const outDir = path.join(distDir, routePath);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+}
+
+function writeRouteSpaHtml(baseIndexHtml, routePath, { title, description, canonicalUrl, bodyHtml }) {
   let html = baseIndexHtml;
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   html = html.replace(
@@ -535,13 +466,15 @@ function writeRouteSpaHtml(baseIndexHtml, routePath, { title, description, canon
     /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:url" content="${esc(canonicalUrl)}" />`
   );
-  const outDir = path.join(distDir, routePath);
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+  const appRoot = /<div id="root">(?:<!-- prerender:start -->[\s\S]*?<!-- prerender:end -->)?<\/div>/;
+  if (!appRoot.test(html)) throw new Error("Cannot find the app root in the Vite entry page.");
+  html = html.replace(appRoot, () => `<div id="root"><!-- prerender:start -->${bodyHtml}<!-- prerender:end --></div>`);
+  writePage(routePath, html);
 }
 
 function main() {
-  const fullIndex = JSON.parse(fs.readFileSync(fullRegistryPath, "utf8"));
+  const fullIndex = JSON.parse(fs.readFileSync(path.join(generatedDir, "registry-full.json"), "utf8"));
+  const summaryIndex = JSON.parse(fs.readFileSync(path.join(generatedDir, "registry-summary.json"), "utf8"));
   const indexPath = path.join(distDir, "index.html");
   const indexHtml = fs.readFileSync(indexPath, "utf8");
   // A standalone prerender rerun uses the SPA entry saved by the previous run.
@@ -549,15 +482,12 @@ function main() {
     ? indexHtml
     : fs.readFileSync(path.join(distDir, "directory", "index.html"), "utf8");
   const cssHref = findCssHref(baseIndexHtml);
-  const today = new Date().toISOString().slice(0, 10);
-
-  const sitemapEntries = [
-    { loc: `${SITE_ORIGIN}/`, lastmod: today, priority: "1.0" },
-    { loc: `${SITE_ORIGIN}/directory/`, lastmod: today, priority: "0.9" },
-    { loc: `${SITE_ORIGIN}/validator/`, lastmod: today, priority: "0.9" },
-    { loc: `${SITE_ORIGIN}/stats/`, lastmod: today, priority: "0.9" },
-    { loc: `${SITE_ORIGIN}/submit/`, lastmod: today, priority: "0.8" },
-  ];
+  const sitemapUrls = ["/", "/directory/", "/validator/", "/stats/", "/submit/"].map((route) => SITE_ORIGIN + route);
+  const spaLayout = (route, content) => renderPageLayout(
+    fullIndex.total,
+    route,
+    `<main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">${content}</main>`
+  );
 
   // 1. Pre-render SPA tool routes with tailored SEO meta
   writeRouteSpaHtml(baseIndexHtml, "directory", {
@@ -565,28 +495,43 @@ function main() {
     description:
       "Browse public Agent2Agent Agent Cards by capability, protocol binding, and category. Inspect a card's interfaces, skills, and discovery details.",
     canonicalUrl: `${SITE_ORIGIN}/directory/`,
+    bodyHtml: spaLayout("directory", renderDirectoryContent(summaryIndex)),
   });
   writeRouteSpaHtml(baseIndexHtml, "validator", {
     title: "A2A v1.0 Agent Card Validator & v0.3 Migration Checker | a2acards.com",
     description:
       "Validate /.well-known/agent-card.json manifests against the A2A v1.0 schema, detect deprecated v0.3 fields, and preview directory cards.",
     canonicalUrl: `${SITE_ORIGIN}/validator/`,
+    bodyHtml: spaLayout("validator", `<div class="space-y-3">
+      <h1 class="text-[22px] font-semibold">A2A v1.0 Agent Card Validator</h1>
+      <p class="text-[14px] text-[#4F5866]">Paste Agent Card JSON or fetch it from its discovery URL to check required fields, protocol bindings, and v0.3 migration diagnostics.</p>
+      <a href="/guides/a2a-v0-3-to-v1/" class="text-[14px] text-[#0A7C59] underline">Read the v0.3 to v1.0 migration guide</a>
+    </div>`),
   });
   writeRouteSpaHtml(baseIndexHtml, "submit", {
     title: "Submit an A2A Agent Card to a2acards.com | Open Registry",
     description:
       "Request a listing for a public A2A Agent Card URL through GitHub. Agents can submit using the machine-readable contract.",
     canonicalUrl: `${SITE_ORIGIN}/submit/`,
+    bodyHtml: spaLayout("submit", `<div class="space-y-3">
+      <h1 class="text-[22px] font-semibold">Submit an Agent Card</h1>
+      <p class="text-[14px] text-[#4F5866]">Submit a public HTTPS discovery URL and choose a category. The GitHub issue tracks review and accepted cards appear after crawling and deployment.</p>
+      <ul class="space-y-2 text-[14px] text-[#0A7C59]">
+        <li><a href="https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml" class="underline">Submit on GitHub</a></li>
+        <li><a href="/submit/agent.json" class="underline">Agent submission contract (JSON)</a></li>
+        <li><a href="/guides/publish-a2a-agent-card/" class="underline">How to publish an Agent Card</a></li>
+      </ul>
+    </div>`),
   });
 
   const homeDescription =
-    "Learn how Agent2Agent discovery works, browse public Agent Cards, and find the registry JSON and submission contract for your agent.";
-  const homeHtml = fs.readFileSync(path.join(rootDir, "src", "content", "home.html"), "utf8");
+    "Browse public Agent2Agent Agent Cards by category, learn how A2A discovery works, and find the registry JSON and submission contract for your agent.";
+  const homeHtml = fs.readFileSync(path.join(generatedDir, "home.html"), "utf8");
   const bingVerification = baseIndexHtml.match(/<meta name="msvalidate\.01"[^>]+>/)?.[0] ?? "";
   fs.writeFileSync(
     indexPath,
     renderStaticShell({
-      title: "Discover agents with A2A | a2acards.com",
+      title: "Explore the A2A Agent Directory | a2acards.com",
       description: homeDescription,
       canonicalUrl: `${SITE_ORIGIN}/`,
       cssHref,
@@ -615,22 +560,41 @@ function main() {
         location.replace(destination + search + location.hash);
       }
     </script>`,
-      bodyHtml: `${renderSharedHeader(fullIndex.total, "home")}
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">${homeHtml}</main>
-    ${renderSharedFooter()}`,
+      bodyHtml: renderPageLayout(fullIndex.total, "home", `<main class="w-full flex-1 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">${homeHtml}</main>`),
     }),
     "utf8"
   );
 
-  // 2. Pre-render /stats/
-  fs.mkdirSync(path.join(distDir, "stats"), { recursive: true });
-  fs.writeFileSync(
-    path.join(distDir, "stats", "index.html"),
-    renderStatsPage(fullIndex, cssHref),
-    "utf8"
-  );
+  writePage("stats", renderStatsPage(fullIndex, cssHref));
 
-  // 3. Pre-render /categories/<slug>/
+  for (const { slug, title, description } of guides) {
+    const canonicalUrl = `${SITE_ORIGIN}/guides/${slug}/`;
+    const content = fs.readFileSync(path.join(rootDir, "src", "content", "guides", `${slug}.html`), "utf8");
+    writePage(`guides/${slug}`, renderStaticShell({
+      title: `${title} | a2acards.com`,
+      description,
+      canonicalUrl,
+      cssHref,
+      bodyHtml: renderPageLayout(fullIndex.total, "guide", `<main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">${content}</main>`),
+    }));
+    sitemapUrls.push(canonicalUrl);
+  }
+
+  fs.writeFileSync(path.join(distDir, "404.html"), renderStaticShell({
+    title: "Page not found | a2acards.com",
+    description: "Find public Agent Cards in the A2A directory.",
+    cssHref,
+    headHtml: '<meta name="robots" content="noindex" />',
+    bodyHtml: renderPageLayout(fullIndex.total, "not-found", `<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6">
+      <h1 class="text-3xl font-semibold">Page not found</h1>
+      <p class="mt-3 text-[#4F5866]">Search for the agent in the directory or return to the homepage.</p>
+      <div class="mt-5 flex flex-wrap gap-4 text-[#0A7C59]">
+        <a href="/directory/" class="underline">Browse Agent Cards</a>
+        <a href="/" class="underline">Go to homepage</a>
+      </div>
+    </main>`),
+  }), "utf8");
+
   const byCat = new Map();
   for (const entry of fullIndex.entries) {
     const list = byCat.get(entry.category) || [];
@@ -639,53 +603,19 @@ function main() {
   }
   for (const [catName, catSlug] of Object.entries(CATEGORY_SLUGS)) {
     const items = byCat.get(catName) || [];
-    const catDir = path.join(distDir, "categories", catSlug);
-    fs.mkdirSync(catDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(catDir, "index.html"),
-      renderCategoryPage(catName, catSlug, items, fullIndex.total, cssHref),
-      "utf8"
-    );
-    sitemapEntries.push({
-      loc: `${SITE_ORIGIN}/categories/${catSlug}/`,
-      lastmod: today,
-      priority: "0.8",
-    });
+    writePage(`categories/${catSlug}`, renderCategoryPage(catName, catSlug, items, fullIndex.total, cssHref));
+    sitemapUrls.push(`${SITE_ORIGIN}/categories/${catSlug}/`);
   }
 
-  // 4. Pre-render /cards/<slug>/
   for (const entry of fullIndex.entries) {
     const sameCat = (byCat.get(entry.category) || [])
       .filter((e) => e.slug !== entry.slug)
       .slice(0, 5);
-    const cardDir = path.join(distDir, "cards", entry.slug);
-    fs.mkdirSync(cardDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(cardDir, "index.html"),
-      renderCardPage(entry, sameCat, fullIndex.total, cssHref),
-      "utf8"
-    );
-    sitemapEntries.push({
-      loc: `${SITE_ORIGIN}/cards/${entry.slug}/`,
-      lastmod: entry.updatedAt || today,
-      priority: entry.v1Valid ? "0.7" : "0.6",
-    });
+    writePage(`cards/${entry.slug}`, renderCardPage(entry, sameCat, fullIndex.total, cssHref));
+    sitemapUrls.push(`${SITE_ORIGIN}/cards/${entry.slug}/`);
   }
 
-  // 5. Write sitemap.xml
-  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapEntries
-  .map(
-    (u) => `  <url>
-    <loc>${esc(u.loc)}</loc>
-    <lastmod>${esc(u.lastmod)}</lastmod>
-    <priority>${esc(u.priority)}</priority>
-  </url>`
-  )
-  .join("\n")}
-</urlset>\n`;
-  fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
+  writeSeoIndex({ distDir, manifestPath: path.join(generatedDir, "seo-index.json"), urls: sitemapUrls });
 
   // 6. Write robots.txt
   const robotsTxt = `User-agent: *
@@ -724,7 +654,8 @@ Check the registry and open submissions for the same discovery URL first. To sub
 - [A2A overview](${SITE_ORIGIN}/): What Agent2Agent and Agent Cards are.
 - [Directory](${SITE_ORIGIN}/directory/): Browse and inspect public cards.
 - [A2A v1.0 Validator](${SITE_ORIGIN}/validator/): Browser schema validator and v0.3 migration diagnostics.
-- [Ecosystem Stats](${SITE_ORIGIN}/stats/): Registry crawl and protocol adoption data.
+- [Ecosystem Stats](${SITE_ORIGIN}/stats/): Observed discovery URL reachability, schema validation, and declared bindings.
+${guides.map(({ slug, title, description }) => `- [${title}](${SITE_ORIGIN}/guides/${slug}/): ${description}`).join("\n")}
 
 ## Categories
 
@@ -738,7 +669,7 @@ ${Object.entries(CATEGORY_SLUGS)
   fs.writeFileSync(path.join(distDir, "llms.txt"), llmsTxt, "utf8");
 
   console.log(
-    `Pre-rendered the homepage, /directory/, ${fullIndex.entries.length} card pages, ${Object.keys(CATEGORY_SLUGS).length} category pages, /stats/, /validator/, /submit/, sitemap.xml (${sitemapEntries.length} URLs), robots.txt, and llms.txt.`
+    `Pre-rendered ${sitemapUrls.length} sitemap pages, a 404 page, robots.txt, and llms.txt.`
   );
 }
 

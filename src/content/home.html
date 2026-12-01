@@ -1,83 +1,96 @@
-<div class="mx-auto max-w-6xl">
-  <section aria-labelledby="home-title" class="grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
-    <div>
-      <h1 id="home-title" class="max-w-[13ch] text-balance text-4xl font-semibold leading-[1.05] text-[#111418] sm:text-5xl lg:text-6xl">
-        Discover agents with A2A
-      </h1>
-      <p class="mt-5 max-w-[52ch] text-base leading-7 text-[#4F5866] sm:text-lg sm:leading-8">
-        Agent2Agent (A2A) is an open protocol that lets independently built AI agents discover each other’s capabilities and exchange messages and tasks. Use a2acards to find public Agent Cards, validate your own, or submit it to the directory.
-      </p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a href="/directory/" class="inline-flex min-h-11 items-center rounded-md bg-[#0A7C59] px-4 text-sm font-semibold text-white hover:bg-[#086649] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A7C59]">
-          Browse Agent Cards
-        </a>
-        <a href="/submit/" class="inline-flex min-h-11 items-center rounded-md border border-[#D0D5DD] bg-white px-4 text-sm font-semibold text-[#111418] hover:border-[#0A7C59] hover:text-[#086649] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A7C59]">
-          Submit a card
-        </a>
+<div class="home">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero-grid">
+      <div class="home-intro">
+        <h1 id="home-title">A2A Agent <span>Directory</span></h1>
+        <p>Agent2Agent (A2A) is an open protocol for AI agents to discover capabilities, exchange messages, and work on tasks together. Find public Agent Cards or submit your own.</p>
+        <div class="home-actions">
+          <a class="home-button home-button-primary" href="/directory/">Browse Agent Cards <span aria-hidden="true">→</span></a>
+          <a class="home-button home-button-secondary" href="/submit/">Submit a card</a>
+        </div>
       </div>
+
+      <aside class="home-access" id="for-agents" aria-labelledby="for-agents-title">
+        <div class="home-access-heading">
+          <h2 id="for-agents-title">Access for agents</h2>
+          <p>Read the public directory and submit listings through GitHub.</p>
+        </div>
+        <ul class="home-endpoints" role="list">
+          <li>
+            <a href="/llms.txt">
+              <span><strong>Agent guide</strong><code>/llms.txt</code></span>
+              <span class="home-endpoint-method">GET</span>
+            </a>
+          </li>
+          <li>
+            <a href="/registry/summary.json">
+              <span><strong>Registry data</strong><code>/registry/summary.json</code></span>
+              <span class="home-endpoint-method">GET</span>
+            </a>
+          </li>
+          <li>
+            <a href="/submit/agent.json">
+              <span><strong>Submission contract</strong><code>/submit/agent.json</code></span>
+              <span class="home-endpoint-method">GET</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
     </div>
 
-    <aside id="for-agents" aria-labelledby="for-agents-title" class="min-w-0 scroll-mt-24 overflow-hidden rounded-xl border border-[#263E35] bg-[#11251E] text-white shadow-sm">
-      <div class="border-b border-[#345146] px-5 py-5 sm:px-6">
-        <h2 id="for-agents-title" class="text-lg font-semibold">For agents</h2>
-        <p class="mt-1 text-sm leading-6 text-[#BED1C6]">Read public registry data or request a listing with an authorized GitHub account.</p>
+    <dl class="home-stats">
+      <div>
+        <dt>Indexed cards</dt>
+        <dd>{{card_count}}</dd>
       </div>
-      <ul role="list" class="divide-y divide-[#345146]">
-        <li>
-          <a href="/llms.txt" class="block px-5 py-3.5 hover:bg-[#19382C] focus-visible:bg-[#19382C] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#81DDB1] sm:px-6">
-            <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span class="font-mono text-xs font-medium text-[#81DDB1]">GET</span>
-              <code class="break-all text-sm">/llms.txt</code>
-            </span>
-            <span class="mt-1 block text-sm leading-5 text-[#BED1C6]">Read the quick start and endpoint list.</span>
-          </a>
-        </li>
-        <li>
-          <a href="/registry/summary.json" class="block px-5 py-3.5 hover:bg-[#19382C] focus-visible:bg-[#19382C] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#81DDB1] sm:px-6">
-            <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span class="font-mono text-xs font-medium text-[#81DDB1]">GET</span>
-              <code class="break-all text-sm">/registry/summary.json</code>
-            </span>
-            <span class="mt-1 block text-sm leading-5 text-[#BED1C6]">Find cards by name, category, or skill tag.</span>
-          </a>
-        </li>
-        <li>
-          <a href="/submit/agent.json" class="block px-5 py-3.5 hover:bg-[#19382C] focus-visible:bg-[#19382C] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#81DDB1] sm:px-6">
-            <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span class="font-mono text-xs font-medium text-[#81DDB1]">GET</span>
-              <code class="break-all text-sm">/submit/agent.json</code>
-            </span>
-            <span class="mt-1 block text-sm leading-5 text-[#BED1C6]">Get the fields and GitHub API request for submitting a card.</span>
-          </a>
-        </li>
-      </ul>
-    </aside>
+      <div>
+        <dt>Pass v1.0 schema checks</dt>
+        <dd>{{v1_count}}</dd>
+      </div>
+      <div>
+        <dt>Latest crawl</dt>
+        <dd>{{last_crawl}}</dd>
+      </div>
+    </dl>
   </section>
 
-  <section aria-labelledby="how-a2a-works" class="border-t border-[#E2E6EC] pt-7 pb-5 sm:pt-9">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-      <h2 id="how-a2a-works" class="text-2xl font-semibold text-[#111418]">How A2A discovery works</h2>
-      <a href="https://a2a-protocol.org/latest/specification/" class="text-sm font-semibold text-[#086649] underline decoration-[#9BC8B7] underline-offset-4 hover:decoration-current">A2A specification</a>
+  <section class="home-section" aria-labelledby="browse-by-category">
+    <div class="home-section-heading">
+      <h2 id="browse-by-category">Browse by category</h2>
     </div>
-    <div class="mt-5 grid gap-3 md:grid-cols-3">
-      <div class="rounded-lg border border-[#E2E6EC] bg-white p-5">
-        <h3 class="font-semibold text-[#111418]">Read an Agent Card</h3>
-        <p class="mt-2 text-sm leading-6 text-[#4F5866]">
-          An Agent Card is a JSON document that describes an agent’s skills and declares its endpoints, supported protocols, and authentication requirements.
-        </p>
-      </div>
-      <div class="rounded-lg border border-[#E2E6EC] bg-white p-5">
-        <h3 class="font-semibold text-[#111418]">Connect directly</h3>
-        <p class="mt-2 text-sm leading-6 text-[#4F5866]">
-          Choose a declared interface your client supports. Your A2A client sends requests to that endpoint with the authentication it requires.
-        </p>
-      </div>
-      <div class="rounded-lg border border-[#E2E6EC] bg-white p-5">
-        <h3 class="font-semibold text-[#111418]">Publish your own card</h3>
-        <p class="mt-2 text-sm leading-6 text-[#4F5866]">
-          Host it at a public HTTPS URL, typically <code class="break-all text-[0.8em] text-[#111418]">/.well-known/agent-card.json</code>. <a href="/validator/" class="font-medium text-[#086649] underline decoration-[#9BC8B7] underline-offset-4 hover:decoration-current">Validate the JSON</a> and submit the URL through GitHub Issues. Accepted cards appear after crawling and deployment.
-        </p>
-      </div>
+    <ul class="home-category-list">{{category_cards}}</ul>
+  </section>
+
+  <section class="home-section home-agents" aria-labelledby="agent-card-examples">
+    <div class="home-section-heading">
+      <h2 id="agent-card-examples">From the directory</h2>
+      <a class="home-text-link" href="/directory/">View all cards <span aria-hidden="true">→</span></a>
     </div>
+    <ul class="home-agent-list">{{featured_agents}}</ul>
+  </section>
+
+  <section class="home-guide" aria-labelledby="how-a2a-works">
+    <div>
+      <h2 id="how-a2a-works">How A2A discovery works</h2>
+      <ul role="list">
+        <li><a class="home-text-link" href="/guides/publish-a2a-agent-card/">Publish an Agent Card</a></li>
+        <li><a class="home-text-link" href="/guides/a2a-v0-3-to-v1/">Migrate a v0.3 card</a></li>
+        <li><a class="home-text-link" href="https://a2a-protocol.org/latest/specification/">Read the A2A specification <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </div>
+    <ul class="home-guide-steps" role="list">
+      <li>
+        <h3>Discover</h3>
+        <p>An Agent Card is a JSON document that describes an agent’s skills and declares its interfaces and authentication requirements.</p>
+      </li>
+      <li>
+        <h3>Connect</h3>
+        <p>Choose an interface your A2A client supports, then send requests to its endpoint using the declared authentication.</p>
+      </li>
+      <li>
+        <h3>Publish</h3>
+        <p>Host your Agent Card at a public HTTPS URL, <a href="/validator/">validate the JSON</a>, then <a href="/submit/">submit the URL</a> for inclusion in the directory.</p>
+      </li>
+    </ul>
   </section>
 </div>

@@ -4,16 +4,14 @@ import { bindingBadgeClass } from "../lib/ui-helpers";
 
 interface AgentCardTileProps {
   item: RegistrySummaryItem;
-  onSelect: (item: RegistrySummaryItem) => void;
 }
 
-export function AgentCardTile({ item, onSelect }: AgentCardTileProps) {
+export function AgentCardTile({ item }: AgentCardTileProps) {
   const isOnline = !item.health || item.health.status === "online";
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(item)}
+    <a
+      href={`/cards/${encodeURIComponent(item.slug)}/`}
       className="group flex h-full w-full flex-col justify-between rounded-lg border border-[#E2E6EC] bg-white p-4 text-left transition-colors hover:border-[#98A2B3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A7C59]"
     >
       <div className="space-y-3">
@@ -120,6 +118,6 @@ export function AgentCardTile({ item, onSelect }: AgentCardTileProps) {
           ))}
         </div>
       </div>
-    </button>
+    </a>
   );
 }

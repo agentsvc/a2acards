@@ -10,7 +10,7 @@ import type { AppTab } from "./components/Header";
 import { SubmitView } from "./components/SubmitView";
 import { ValidatorView } from "./components/ValidatorView";
 import { VALIDATOR_PRESETS } from "./lib/ui-helpers";
-import homeHtml from "./content/home.html?raw";
+import homeHtml from "./generated/home.html?raw";
 
 const registry = summaryData as RegistrySummaryIndex;
 const PAGE_SIZE = 24;
@@ -25,7 +25,7 @@ function readInitialState(): { tab: AppTab; cardSlug: string | null } {
   const pathname = window.location.pathname.replace(/\/+$/, "");
   const params = new URLSearchParams(window.location.search);
   const rawTab = params.get("tab");
-  const cardSlug = params.get("card");
+  const cardSlug = params.get("card") ?? pathname.match(/^\/cards\/([a-z0-9-]+)$/)?.[1] ?? null;
   let tab: AppTab = "directory";
   if (pathname === "/validator" || rawTab === "validator") tab = "validator";
   else if (pathname === "/submit" || rawTab === "submit") tab = "submit";
@@ -146,9 +146,13 @@ export function App() {
         totalCards={registry.total}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <main
+        className={activeTab === "home"
+          ? "w-full flex-1 px-4 py-5 sm:px-6 sm:py-7 lg:px-8"
+          : "mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6"}
+      >
         {activeTab === "home" && (
-          <div className="mx-auto max-w-6xl" dangerouslySetInnerHTML={{ __html: homeHtml }} />
+          <div dangerouslySetInnerHTML={{ __html: homeHtml }} />
         )}
 
         {activeTab === "directory" && (
@@ -344,7 +348,6 @@ export function App() {
                     <AgentCardTile
                       key={item.slug}
                       item={item}
-                      onSelect={setSelectedItem}
                     />
                   ))}
                 </div>
@@ -395,6 +398,7 @@ export function App() {
               </h1>
               <p className="mt-1 text-[14px] text-[#4F5866]">
                 Check required v1.0 fields, transport bindings, MIME modes, and v0.3 legacy migration warnings.
+                {" "}<a href="/guides/a2a-v0-3-to-v1/" className="text-[#0A7C59] underline">Read the migration guide</a>.
               </p>
             </div>
             <ValidatorView initialJson={validatorJson} />
@@ -409,6 +413,7 @@ export function App() {
               </h1>
               <p className="mt-1 text-[14px] text-[#4F5866]">
                 Request a listing for a public Agent Card or update an existing entry.
+                {" "}<a href="/guides/publish-a2a-agent-card/" className="text-[#0A7C59] underline">Read the publishing guide</a>.
               </p>
             </div>
             <SubmitView />

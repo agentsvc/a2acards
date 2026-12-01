@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      ref:
+        description: Commit SHA pushed by the crawl workflow
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -23,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -38,6 +45,17 @@ jobs:
 
       - name: Run unit tests
         run: npm test
+
+      - name: Set the deployment SEO state path
+        run: printf '%s\n' "SEO_PREVIOUS_INDEX=$RUNNER_TEMP/a2acards-seo-index.json" >> "$GITHUB_ENV"
+
+      - name: Restore deployment SEO state
+        id: seo_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.SEO_PREVIOUS_INDEX }}
+          key: a2acards-seo-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: a2acards-seo-v1-
 
       - name: Build static site and pre-render SEO pages
         run: npm run build
@@ -61,4 +79,14 @@ jobs:
           wranglerVersion: "4"
 
       - name: Notify IndexNow search engines
+        continue-on-error: true
         run: npm run notify:indexnow
+
+      - name: Record deployed pages and IndexNow state
+        run: cp src/generated/seo-index.json "$SEO_PREVIOUS_INDEX"
+
+      - name: Save deployment SEO state
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.SEO_PREVIOUS_INDEX }}
+          key: ${{ steps.seo_cache.outputs.cache-primary-key }}

@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,10 +54,13 @@ jobs:
           DATE=$(date -u +%Y-%m-%d)
           git commit -m "chore(crawl): refresh live A2A Agent Cards ($DATE)"
           git push origin main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: crawl
     if: needs.crawl.outputs.changed == 'true'
     uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.crawl.outputs.sha }}
     secrets: inherit
