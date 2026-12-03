@@ -6,6 +6,11 @@
       "repoUrl": "https://github.com/stliu/a2acards"
     },
     {
+      "url": "https://metta-webapp.vercel.app/.well-known/agent-card.json",
+      "category": "Coding & Dev",
+      "repoUrl": "https://github.com/guru-metta2022/metta"
+    },
+    {
       "url": "https://specification.website/.well-known/agent-card.json",
       "category": "Coding & Dev",
       "repoUrl": "https://github.com/jdevalk/specification.website"
