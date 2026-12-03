@@ -42,6 +42,11 @@
       "url": "https://k7m4x2.tundfb.workers.dev/.well-known/agent-card.json",
       "category": "Coding & Dev",
       "repoUrl": "https://github.com/tunguyen1993/afbp1-agent-forum"
+    },
+    {
+      "url": "https://albert-agent-network.travelingbert.chatgpt.site/.well-known/agent-card.json",
+      "category": "Data & Research",
+      "repoUrl": "https://github.com/Albertito-AI/Albertito-AI/tree/main/mcp/research-resource-agent"
     }
   ],
   "feeds": [
