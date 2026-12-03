@@ -19,6 +19,11 @@
       "category": "Coding & Dev"
     },
     {
+      "url": "https://chenfengai.cn/.well-known/agent-card.json",
+      "category": "Enterprise",
+      "repoUrl": "https://github.com/markcraddockxmzqntb-lgtm/chenfeng-ai-website-public"
+    },
+    {
       "url": "https://anansi-haven.anansidata.workers.dev/.well-known/agent-card.json",
       "category": "Coding & Dev",
       "repoUrl": "https://anansi-haven.anansidata.workers.dev/llms.txt"
