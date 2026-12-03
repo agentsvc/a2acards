@@ -47,6 +47,11 @@
       "url": "https://albert-agent-network.travelingbert.chatgpt.site/.well-known/agent-card.json",
       "category": "Data & Research",
       "repoUrl": "https://github.com/Albertito-AI/Albertito-AI/tree/main/mcp/research-resource-agent"
+    },
+    {
+      "url": "https://sitelas.com/.well-known/agent-card.json",
+      "category": "Creative & Media",
+      "repoUrl": "https://sitelas.com/docs/agents"
     }
   ],
   "feeds": [
