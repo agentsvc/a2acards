@@ -52,6 +52,11 @@
       "url": "https://sitelas.com/.well-known/agent-card.json",
       "category": "Creative & Media",
       "repoUrl": "https://sitelas.com/docs/agents"
+    },
+    {
+      "url": "https://vidmoat.com/.well-known/agent-card.json",
+      "category": "Creative & Media",
+      "repoUrl": "https://developer.vidmoat.com/developer/docs/a2a"
     }
   ],
   "feeds": [
