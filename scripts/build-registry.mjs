@@ -36,7 +36,7 @@ function escapeXml(str) {
 }
 
 function renderBadgeSvg(entry) {
-  const label = "A2A Card";
+  const label = entry.mcpUrl ? "Agent Card" : "A2A Card";
   const isOnline = !entry.health || entry.health.status === "online";
   let value = "v1.0 Valid";
   let color = "#0A7C59";
@@ -44,6 +44,9 @@ function renderBadgeSvg(entry) {
   if (!isOnline) {
     value = "Unreachable";
     color = "#6B7482";
+  } else if (entry.mcpUrl) {
+    value = "MCP only";
+    color = "#B45309";
   } else if (!entry.v1Valid) {
     value = entry.specVersion === "0.3-legacy" ? "v0.3 Legacy" : "Partial v1.0";
     color = "#B45309";
@@ -136,7 +139,7 @@ if (fs.existsSync(crawledPath)) {
       source: "crawled",
       signed: Boolean(raw.signed || (Array.isArray(raw.card.signatures) && raw.card.signatures.length > 0)),
       specVersion: cardVal.detectedVersion,
-      v1Valid: cardVal.valid,
+      v1Valid: cardVal.valid && !raw.mcpUrl,
       errorCount: cardVal.errors.length,
       warningCount: cardVal.warnings.length,
     };
@@ -159,7 +162,8 @@ let signedCount = 0;
 
 const summaryEntries = entries.map((entry) => {
   const { card } = entry;
-  const interfaces = extractInterfaces(card);
+  const isMcpOnly = Boolean(entry.mcpUrl);
+  const interfaces = isMcpOnly ? [] : extractInterfaces(card);
   const bindings = Array.from(new Set(interfaces.map((i) => i.protocolBinding)));
   const skills = Array.isArray(card.skills) ? card.skills : [];
   const tags = Array.from(
@@ -167,9 +171,9 @@ const summaryEntries = entries.map((entry) => {
       skills.flatMap((s) => (Array.isArray(s?.tags) ? s.tags.filter((t) => typeof t === "string" && t.trim()) : []))
     )
   ).slice(0, 6);
-  const streaming = Boolean(card.capabilities?.streaming);
-  const pushNotifications = Boolean(card.capabilities?.pushNotifications);
-  const extendedAgentCard = Boolean(
+  const streaming = !isMcpOnly && Boolean(card.capabilities?.streaming);
+  const pushNotifications = !isMcpOnly && Boolean(card.capabilities?.pushNotifications);
+  const extendedAgentCard = !isMcpOnly && Boolean(
     card.capabilities?.extendedAgentCard || card.supportsAuthenticatedExtendedCard
   );
   const hasAuth = Boolean(card.securitySchemes && Object.keys(card.securitySchemes).length > 0);
@@ -215,6 +219,7 @@ const summaryEntries = entries.map((entry) => {
     source: entry.source,
     cardUrl: entry.cardUrl,
     ...(entry.repoUrl ? { repoUrl: entry.repoUrl } : {}),
+    ...(entry.mcpUrl ? { mcpUrl: entry.mcpUrl } : {}),
     updatedAt: entry.updatedAt,
     bindings,
     streaming,

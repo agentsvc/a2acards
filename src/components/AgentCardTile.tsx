@@ -8,6 +8,7 @@ interface AgentCardTileProps {
 
 export function AgentCardTile({ item }: AgentCardTileProps) {
   const isOnline = !item.health || item.health.status === "online";
+  const bindings = item.mcpUrl ? ["Streamable HTTP"] : item.bindings.slice(0, 3);
 
   return (
     <a
@@ -20,12 +21,12 @@ export function AgentCardTile({ item }: AgentCardTileProps) {
             <div className="flex flex-wrap items-center gap-1.5">
               <span
                 className={`inline-flex h-5 items-center rounded border px-1.5 font-mono text-[11px] font-medium ${
-                  item.v1Valid
+                  item.v1Valid && !item.mcpUrl
                     ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]"
                     : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
                 }`}
               >
-                {item.v1Valid ? "v1.0" : item.specVersion === "0.3-legacy" ? "v0.3" : "mixed"}
+                {item.mcpUrl ? "MCP only" : item.v1Valid ? "v1.0" : item.specVersion === "0.3-legacy" ? "v0.3" : "mixed"}
               </span>
               {isOnline && item.health?.latencyMs !== undefined && (
                 <span className="font-mono text-[11px] text-[#0A7C59]">
@@ -55,7 +56,7 @@ export function AgentCardTile({ item }: AgentCardTileProps) {
       <div className="mt-4 space-y-2.5 border-t border-[#EEF0F4] pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            {item.bindings.slice(0, 3).map((binding) => (
+            {bindings.map((binding) => (
               <span
                 key={binding}
                 title={binding} className={`inline-block max-w-[130px] truncate rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium leading-4 ${bindingBadgeClass(
