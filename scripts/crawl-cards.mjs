@@ -6,11 +6,11 @@ import {
   REGISTRY_CATEGORIES,
   validateAgentCard,
 } from "../src/lib/a2a-validator.js";
+import { canonicalKey, isSafePublicHttpsUrl, loadRegistrySources } from "./registry-sources.mjs";
 
-const rootDir = path.resolve(import.meta.dirname, "..");
-const sourcesPath = path.join(rootDir, "registry", "sources.json");
-const curatedDir = path.join(rootDir, "registry", "cards");
-const crawledDir = path.join(rootDir, "registry", "crawled");
+const registryDir = path.resolve(import.meta.dirname, "..", "registry");
+const curatedDir = path.join(registryDir, "cards");
+const crawledDir = path.join(registryDir, "crawled");
 const crawledCardsPath = path.join(crawledDir, "cards.json");
 const crawledStatsPath = path.join(crawledDir, "stats.json");
 
@@ -18,44 +18,6 @@ const MAX_BODY_BYTES = 150 * 1024;
 const FETCH_TIMEOUT_MS = 6500;
 const CONCURRENCY = 12;
 const USER_AGENT = "a2acards-crawler/1.0 (+https://a2acards.com)";
-
-const BLOCKED_HOST_PATTERNS = [
-  /^localhost$/i,
-  /\.local$/i,
-  /\.internal$/i,
-  /\.example(\.[a-z]+)?$/i,
-  /^example\.(com|org|net)$/i,
-  /^127\./,
-  /^10\./,
-  /^0\./,
-  /^169\.254\./,
-  /^192\.168\./,
-  /^172\.(1[6-9]|2\d|3[0-1])\./,
-  /^\[?::1\]?$/,
-  /^\[?fc/i,
-  /^\[?fd/i,
-  /^\[?fe80:/i,
-];
-
-function isSafePublicHttpsUrl(rawUrl) {
-  if (typeof rawUrl !== "string" || !rawUrl.trim()) return null;
-  try {
-    const parsed = new URL(rawUrl.trim());
-    if (parsed.protocol !== "https:") return null;
-    if (!parsed.hostname || !parsed.hostname.includes(".")) return null;
-    if (BLOCKED_HOST_PATTERNS.some((re) => re.test(parsed.hostname))) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function canonicalKey(rawUrl) {
-  const u = new URL(rawUrl);
-  const host = u.hostname.toLowerCase().replace(/^www\./, "");
-  const pathname = u.pathname.replace(/\/+$/, "") || "/";
-  return `${host}${pathname}`;
-}
 
 function slugify(value) {
   return String(value || "")
@@ -234,8 +196,8 @@ async function runPool(items, concurrency, worker) {
 }
 
 async function main() {
+  const sources = loadRegistrySources(registryDir);
   fs.mkdirSync(crawledDir, { recursive: true });
-  const sources = JSON.parse(fs.readFileSync(sourcesPath, "utf8"));
   const maxFailuresBeforePrune = sources.maxFailuresBeforePrune ?? 14;
   const nowIso = new Date().toISOString();
   const todayDate = nowIso.slice(0, 10);
@@ -276,7 +238,7 @@ async function main() {
   }
 
   // 1. Seed URLs
-  for (const seed of sources.seeds || []) {
+  for (const seed of sources.seeds) {
     addCandidate(seed);
   }
 

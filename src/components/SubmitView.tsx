@@ -137,7 +137,7 @@ export function SubmitView() {
           Submit a public Agent Card URL
         </h2>
         <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#4F5866]">
-          Share your HTTPS discovery URL and choose a category. Track review in the GitHub issue.
+          Share your HTTPS discovery URL and choose a category. Follow review in the GitHub issue or pull request.
           Accepted cards appear after a successful crawl and deployment.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -145,8 +145,14 @@ export function SubmitView() {
             href="https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml"
             className="inline-flex min-h-9 items-center gap-2 rounded-md bg-[#0A7C59] px-3 text-[13px] font-semibold text-white hover:bg-[#086649]"
           >
-            Submit on GitHub
+            Open a GitHub issue
             <ExternalLink size={14} aria-hidden="true" />
+          </a>
+          <a
+            href="https://github.com/stliu/a2acards#submit-a-pr"
+            className="inline-flex min-h-9 items-center rounded-md border border-[#BDE0CF] bg-white px-3 text-[13px] font-medium text-[#111418] hover:border-[#0A7C59]"
+          >
+            Submit a pull request
           </a>
           <a
             href="/submit/agent.json"
