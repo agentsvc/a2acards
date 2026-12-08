@@ -90,6 +90,12 @@
       "url": "https://fork.zone/.well-known/agent-card.json",
       "category": "Coding & Dev",
       "mcpUrl": "https://fork.zone/api/mcp"
+    },
+    {
+      "url": "https://agentsvc.io/.well-known/agent-card.json",
+      "category": "Data & Research",
+      "repoUrl": "https://github.com/agentsvc/agentsvc",
+      "mcpUrl": "https://agentsvc.io/mcp"
     }
   ],
   "feeds": [
