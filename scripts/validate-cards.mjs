@@ -5,6 +5,7 @@ import {
   validateAgentCard,
   validateRegistryEntry,
 } from "../src/lib/a2a-validator.js";
+import { loadRegistrySources } from "./registry-sources.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const cardsDir = path.join(rootDir, "registry", "cards");
@@ -12,6 +13,14 @@ const crawledPath = path.join(rootDir, "registry", "crawled", "cards.json");
 const selfCardPath = path.join(rootDir, "public", ".well-known", "agent-card.json");
 
 let failed = false;
+
+try {
+  const { seeds } = loadRegistrySources(path.join(rootDir, "registry"));
+  console.log(`OK   registry/seeds/ (${seeds.length} seeds validated)`);
+} catch (error) {
+  failed = true;
+  console.error(`FAIL ${error.message}`);
+}
 
 if (fs.existsSync(selfCardPath)) {
   const selfCard = JSON.parse(fs.readFileSync(selfCardPath, "utf8"));

@@ -527,7 +527,8 @@ function main() {
       <h1 class="text-[22px] font-semibold">Submit an Agent Card</h1>
       <p class="text-[14px] text-[#4F5866]">Submit a public HTTPS discovery URL and choose a category. The GitHub issue tracks review and accepted cards appear after crawling and deployment.</p>
       <ul class="space-y-2 text-[14px] text-[#0A7C59]">
-        <li><a href="https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml" class="underline">Submit on GitHub</a></li>
+        <li><a href="https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml" class="underline">Open a GitHub issue</a></li>
+        <li><a href="https://github.com/stliu/a2acards#submit-a-pr" class="underline">Submit a pull request</a></li>
         <li><a href="/submit/agent.json" class="underline">Agent submission contract (JSON)</a></li>
         <li><a href="/guides/publish-a2a-agent-card/" class="underline">How to publish an Agent Card</a></li>
       </ul>
@@ -656,6 +657,7 @@ Check the card's protocol version, binding, endpoint, and authentication before 
 
 - [Machine-readable submission contract](${SITE_ORIGIN}/submit/agent.json): GET the required fields, accepted categories, issue body example, and GitHub API endpoint.
 - [GitHub submission form](https://github.com/stliu/a2acards/issues/new?template=submit-agent-card.yml): Open an issue for a public HTTPS Agent Card URL and category.
+- [Seed file submission](https://github.com/stliu/a2acards#submit-a-pr): Open a pull request with one JSON file per card in registry/seeds/.
 
 Check the registry and open submissions for the same discovery URL first. To submit without a browser, create an issue using the contract and your authorized GitHub connection. Use the returned issue URL to track review. Accepted seed submissions appear in the directory after a successful crawl and deployment.
 

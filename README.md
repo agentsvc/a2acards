@@ -22,7 +22,7 @@ Keep the returned issue URL to track review. Accepted cards appear in the direct
 
 ### Submit a PR
 
-**Crawled listing.** Add your discovery URL to the `seeds` array in [`registry/sources.json`](registry/sources.json). Choose an existing category. `repoUrl` is optional and can point to your code or docs.
+**Crawled listing.** Add one JSON object per card at `registry/seeds/<unique-agent-name>.json`, using lowercase letters, digits and hyphens in the filename. Set `url` to the public HTTPS discovery URL and choose an existing `category`. Use `repoUrl` for an optional HTTPS link to your code or docs. Maintainers use `mcpUrl` for reviewed MCP-only listings.
 
 ```json
 {
@@ -32,7 +32,7 @@ Keep the returned issue URL to track review. Accepted cards appear in the direct
 }
 ```
 
-After the merge, the listing appears once the crawler fetches the card and the updated registry deploys. The crawl records discovery URL status and latency in `registry/crawled/` and is scheduled daily at 06:15 UTC. See the [crawl workflow](.github/workflows/crawl.yml).
+CI validates the seed files and rejects duplicate discovery URLs after normalization. The crawler loads the seed files in filename order and reuses existing public slugs. [`registry/sources.json`](registry/sources.json) holds the shared feed and crawler settings. After the merge, the listing appears once the crawler fetches the card and the updated registry deploys. The crawl records discovery URL status and latency in `registry/crawled/` and is scheduled daily at 06:15 UTC. See the [crawl workflow](.github/workflows/crawl.yml).
 
 **Curated listing.** Use the [manifest generator](https://a2acards.com/submit/) to create a registry entry at `registry/cards/<slug>.json` with the full A2A v1.0 card under `card`. Match the filename to the entry's `slug` and keep the embedded card in sync with the hosted JSON. The site builds curated entries from the checked-in JSON. See the [example entry](registry/cards/a2acards-registry.json).
 
@@ -40,7 +40,7 @@ In your PR description, include the discovery URL, any related issue, and what y
 
 ### Update an existing listing
 
-For a crawled listing, update the hosted JSON and the next successful crawl can pick it up. For a curated listing, update the existing manifest and keep its `slug` so its detail page, JSON, and badge URLs stay valid. If the discovery URL changes, open an issue linking to the current listing and the new URL.
+For a crawled listing, update the hosted JSON and the next successful crawl can pick it up. To change the category or optional links for a listing with a seed, edit its existing file under `registry/seeds/`. For a curated listing, update the existing manifest and keep its `slug` so its detail page, JSON, and badge URLs stay valid. If the discovery URL changes, open an issue linking to the current listing and the new URL.
 
 ## Registry data
 
